@@ -370,6 +370,13 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .n .nl{position:relative;padding-left:12px}
 .n .nl::before{content:'';position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .n b{color:var(--ink);font-weight:700}
+.how-btn{align-self:flex-start;margin-top:2px;padding:2px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sunken);color:var(--muted);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}   /* 할 일 줄 상세 접고 펴기 = 메이플 주간판 '하는 법' 꼴, 처음엔 접힘 (사용자 12-21 판 "그 메이플판에 물어봐 상세내용 펼쳐서 보기 였나 물어볼래 그방법 적용할래") */
+.how-btn[aria-expanded="true"]{color:var(--ink);border-color:var(--k,var(--accent))}
+.how{margin:2px 0 0;padding:6px 10px 6px 30px;border-radius:8px;background:var(--sunken);color:var(--ink-2);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.how li{margin:2px 0;padding-left:2px}
+.how li::marker{color:var(--k,var(--accent));font-weight:700}
+.how.one{list-style:none;padding-left:12px}
+.how b{color:var(--ink);font-weight:700}
 .item.done .t{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .item.done .n{color:var(--muted)}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px;text-decoration:none}
@@ -606,7 +613,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <div id="board" hidden>
     <div class="grid">
       <div class="col c-today">
-        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="총괄이 일이 끝날 때마다 바로 써 넣음 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
+        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2><button class="btn sm" id="noteAll" type="button" aria-pressed="false" hidden>상세 다 펼치기</button></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="총괄이 일이 끝날 때마다 바로 써 넣음 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
       </div>
 
       <div class="col c-tasks">
@@ -802,11 +809,14 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (tasksBusy()) { deferred = true; return; }
     deferred = false;
     const d = dayDoc; if (!d) return;
+    const fa = document.activeElement, fid = fa && /^(chk|nb)-/.test(fa.id) ? fa.id : '';
     fillList('todayList', todayItems(d));
     fillList('weekList', weekItems(d));
     fillList('waiting', d.waiting);
     fillOrders(d.orders);
     renderProgress(); renderUpcoming(); renderEdge();
+    $('noteAll').hidden = !document.querySelector('#board .how-btn');
+    if (fid && $(fid)) $(fid).focus({ preventScroll: true });
   }
   // 엣지 일일업무 글 : 총괄이 그날 일이 끝날 때마다 바로 써 넣는 글 (사용자 12/14 "4:30분 말고 실시간으로") = days_<날짜>의 edge (board.py edge), 올린 시각 edgeAt (사용자 12/9 판 "저런식 말고 너가 직접 써서 그날 4시30분에 올려줘야할거같은데")
   // 사용자가 고친 글은 chk_<날짜>의 edge { text, base }에 저장 (base = 고칠 때의 총괄 글, 그 뒤 총괄 글이 바뀌면 알림)
@@ -853,6 +863,18 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       li.append(sub); ul.append(li);
     }
   }
+  // 상세(note) : 24자 안(한 줄)은 지금처럼 그냥 보임, 길면 '상세 ▾' 단추 + 번호 목록 접힘 — 판은 자주 다시 그려지니 기본(noteAll)과 반대로 둔 줄을 noteFlip에 들고 반영 (메이플 주간판 flip 요령)
+  const noteFlip = new Set(); let noteAll = false;
+  function noteBox(id, note) {
+    const s = String(note), parts = s.split(' · ').map((x) => x.trim()).filter(Boolean);
+    if (!id || s.length <= 24) return [noteEl(s)];
+    const open = noteAll !== noteFlip.has(id);
+    const b = el('button', 'how-btn'); b.type = 'button'; b.id = 'nb-' + id; b.dataset.k = id; b.setAttribute('aria-controls', 'nh-' + id);
+    const ol = el('ol', 'how' + (parts.length === 1 ? ' one' : '')); ol.id = 'nh-' + id;
+    parts.forEach((x) => ol.append(marked(el('li'), x)));
+    setHow(b, ol, open); return [b, ol];
+  }
+  function setHow(b, ol, open) { ol.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = '상세 ' + (open ? '▴' : '▾'); }
   function itemRow(it) {
     const id = String(it.id || '');
     const li = el('li', 'item' + (it._must ? ' must' : ''));
@@ -870,7 +892,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (it._reg || it.regular) lab.append(' ', el('span', 'chip reg', '정기'));
     if (it.pri === 'high' && !it._must) lab.append(' ', el('span', 'chip hi', '높음'));
     body.append(lab);
-    if (it.note) body.append(noteEl(it.note));
+    if (it.note) body.append(...noteBox(id, it.note));
     if (id) body.append(memoLine(id));
     if (id && cnotes[id]) { const c = el('div', 'cl'); c.append(el('span', 'memo-k', '답'), el('span', null, cnotes[id])); body.append(c); }
     row.append(box, body);
@@ -928,7 +950,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const tag = [isDate(it.date) ? md(it.date) : '', it.who || ''].filter(Boolean).join(' · ');
     if (tag) lab.prepend(el('span', 'dchip', tag));
     body.append(lab);
-    if (it.note) body.append(noteEl(it.note));
+    if (it.note) body.append(...noteBox(id, it.note));
     if (id) body.append(memoLine(id));
     if (id && cnotes[id]) { const c = el('div', 'cl'); c.append(el('span', 'memo-k', '답'), el('span', null, cnotes[id])); body.append(c); }
     const judge = el('div', 'judge');
@@ -2494,6 +2516,15 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('logXm').addEventListener('click', () => logExcel(false));
     $('logXy').addEventListener('click', () => logExcel(true));
     $('daySel').addEventListener('change', () => go($('daySel').value));
+    $('board').addEventListener('click', (e) => {
+      const b = e.target.closest('.how-btn'), ol = b && $(b.getAttribute('aria-controls')); if (!ol) return;
+      setHow(b, ol, ol.hidden); const k = b.dataset.k; noteFlip.has(k) ? noteFlip.delete(k) : noteFlip.add(k);
+    });
+    $('noteAll').addEventListener('click', () => {
+      noteAll = !noteAll; noteFlip.clear();
+      $('noteAll').textContent = noteAll ? '상세 다 접기' : '상세 다 펼치기'; $('noteAll').setAttribute('aria-pressed', String(noteAll));
+      document.querySelectorAll('#board .how-btn').forEach((b) => { const ol = $(b.getAttribute('aria-controls')); if (ol) setHow(b, ol, noteAll); });
+    });
     $('prevDay').addEventListener('click', () => { const i = dates.indexOf(viewDate); if (i >= 0 && i < dates.length - 1) go(dates[i + 1]); });
     $('nextDay').addEventListener('click', () => { const i = dates.indexOf(viewDate); if (i > 0) go(dates[i - 1]); });
     $('toToday').addEventListener('click', () => go(kstToday()));
