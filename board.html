@@ -78,6 +78,22 @@ body[data-tab="log"] #state,body[data-tab="log"] #board .grid,body[data-tab="log
 body:not([data-tab="log"]) #logPage{display:none!important}
 body[data-tab="see"] #state,body[data-tab="see"] #board .grid,body[data-tab="see"] .progress,body[data-tab="see"] #foot{display:none!important}
 body:not([data-tab="see"]) #seePage{display:none!important}
+body[data-tab="min"] #state,body[data-tab="min"] #board .grid,body[data-tab="min"] .progress,body[data-tab="min"] #foot{display:none!important}
+body:not([data-tab="min"]) #minPage{display:none!important}   /* 회의록 탭 (사용자 12-21 PC "듣고 회의록 써줘 판에 회의록탭만들어서") */
+.min-list{display:flex;flex-direction:column;gap:12px;max-width:920px}
+.min-card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;background:var(--surface);min-width:0}
+.min-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.min-t{font-size:16.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.min-m{grid-column:1;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.min-a{grid-column:2;grid-row:1 / 3;color:var(--muted);font-size:14px}
+.min-b{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.min-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding-top:10px;font-size:14px;color:var(--ink-2)}
+.min-k{margin-right:6px;color:var(--muted)}
+.min-top .cp{margin-left:auto;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--sunken);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.min-sh{margin:14px 0 4px;font-size:15.5px;font-weight:700;color:var(--ink)}
+.min-ol{margin:0;padding-left:26px;font-size:15px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+.min-ol li{margin:3px 0;padding-left:2px}
+.min-ol li::marker{color:var(--accent);font-weight:700}
 /* 12/11 보기 탭 (사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") : 루나가 올린 도면 · 사진을 크게, 두 손가락 확대 · 밀기, 그날 올린 것 작은 그림, 최근 글 몇 줄 + 아래 입력줄 */
 .tab-n.new{background:#FF5A5A;color:#1C0A0A}
 .tab[aria-selected="true"] .tab-n.new{background:#1C0A0A;color:#FF8A8A}
@@ -545,7 +561,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </header>
 
   <nav class="tabs" id="tabs" hidden>
-    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button><button class="tab" role="tab" id="tabSee" type="button" aria-selected="false">보기<span class="tab-n new" id="seeNew" hidden>새</span></button></div>
+    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button><button class="tab" role="tab" id="tabSee" type="button" aria-selected="false">보기<span class="tab-n new" id="seeNew" hidden>새</span></button><button class="tab" role="tab" id="tabMin" type="button" aria-selected="false">회의록</button></div>
     <button class="btn sm" id="repSel" type="button" hidden>선택 삭제</button><button class="btn sm del" id="repSelDel" type="button" hidden disabled>골라 줘</button>
     <button class="out" id="logout" type="button">로그아웃</button>
   </nav>
@@ -584,6 +600,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <section class="reports" id="logPage">
     <div class="log-bar"><button class="btn" id="logPrev" type="button" aria-label="전날">‹</button><input type="text" id="logDate" readonly inputmode="none" autocomplete="off" aria-label="날짜" aria-haspopup="dialog" title="날짜 고르기"><span class="log-dow" id="logDow"></span><button class="btn" id="logNext" type="button" aria-label="다음 날">›</button><button class="btn" id="logToday" type="button">오늘</button><span class="log-ro" id="logRo">읽기만</span><span class="log-sp"></span><button class="btn" id="logXm" type="button">엑셀 받기 (이달)</button><button class="btn" id="logXy" type="button">엑셀 받기 (올해)</button></div>
     <div id="logBody"></div>
+  </section>
+
+  <section class="reports" id="minPage">
+    <p class="rep-empty" id="minEmpty" hidden>아직 회의록이 없어 · 아침 회의 녹음을 받으면 여기 올려 줄게</p>
+    <div class="min-list" id="minList"></div>
   </section>
 
   <section class="reports" id="seePage">
@@ -1315,7 +1336,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const was = document.body.dataset.tab;
     document.body.dataset.tab = tab;
     if (was && was !== tab) toTop();   // 내려간 채로 바꾸면 새 페이지 처음부터 보이게 (10/29)
-    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log')); $('tabSee').setAttribute('aria-selected', String(tab === 'see'));
+    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log')); $('tabSee').setAttribute('aria-selected', String(tab === 'see')); $('tabMin').setAttribute('aria-selected', String(tab === 'min'));
     try { localStorage.setItem('mb_tab', tab); } catch (e) {}
     if ((was === 'rep' && tab === 'pow') || (was === 'pow' && tab === 'rep')) { sel.clear(); selMode = false; if (repOpen) { repOpen = null; repDoc = null; if (subs.rep) { subs.rep(); subs.rep = null; } } }   // 보고서 ↔ 전력관리 : 같은 화면을 쓰니 열어 둔 보고서·선택은 닫음
     if (tab === 'rep' || tab === 'pow') renderReports();
@@ -1323,6 +1344,58 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (tab === 'log') renderLog();
     if (was === 'see' && tab !== 'see') { seeFullOff(); seeView.pen(false); }
     if (tab === 'see') { if (was !== 'see') seeEnter(); renderSee(); }
+    if (tab === 'min') renderMin();
+  }
+
+  // 페이지 7 : 회의록 (사용자 12-21 PC "듣고 회의록 써줘 판에 회의록탭만들어서") — PC board.py minutes 날짜 회의록.json
+  //  min_<날짜> {date, at, title, time, place, who, src, sections:[{h, items:[…]}]} + min_index {dates, meta:{날짜:{title, time, src, at}}}
+  //  카드 머리는 min_index만으로 그리고 안 글은 펼칠 때 받음 — 맨 위(최근) 하나만 처음에 펼침, 다시 그려도 펴고 접은 것 그대로 (minFlip)
+  let minDates, minMeta = {}; const minDocs = {}, minFlip = new Set();
+  async function minGet(d) { const s = await ref('min_' + d).get(); const x = s.exists ? s.data() : null; return x && typeof x.v === 'string' ? await dec(x.v) : null; }
+  function minText(m) {   // 복사 글 = 보고서 꼴 (제목 · 일시 · 장소 · 참석, 1. 칸 제목 · 1) 줄) — 녹음 파일 이름은 안 넣음
+    const d = isDate(m.date) ? m.date.replace(/-/g, '. ') + '.(' + dow(m.date) + ')' : '';
+    const out = [m.title || '회의록'];
+    const when = [d, m.time].filter(Boolean).join(' ');
+    if (when) out.push(' - 일시 : ' + when);
+    if (m.place) out.push(' - 장소 : ' + m.place);
+    if (m.who) out.push(' - 참석 : ' + m.who);
+    arr(m.sections).forEach((x, i) => { out.push('', (i + 1) + '. ' + (x.h || '')); arr(x.items).forEach((t, j) => out.push('  ' + (j + 1) + ') ' + t)); });
+    return out.join('\n');
+  }
+  function drawMin(body, m) {
+    body.textContent = '';
+    if (!m) { body.append(el('p', 'rep-empty', '회의록을 못 받았어 · 다시 펼쳐 봐')); return; }
+    const top = el('div', 'min-top');
+    for (const [k, v] of [['장소', m.place], ['참석', m.who]]) if (v) { const sp = el('span'); sp.append(el('span', 'min-k', k), v); top.append(sp); }
+    const b = copyBtn(minText(m)); b.title = '회의록 글 통째 복사'; top.append(b); body.append(top);
+    for (const x of arr(m.sections)) {
+      body.append(el('h3', 'min-sh', x.h || ''));
+      const ol = el('ol', 'min-ol'); arr(x.items).forEach((t) => ol.append(marked(el('li'), String(t)))); body.append(ol);
+    }
+  }
+  async function fillMin(body, d, at) {
+    const c = minDocs[d];
+    if (c && (!at || c.at === at)) { drawMin(body, c); return; }
+    body.textContent = '불러오는 중…';
+    let m = null; try { m = await minGet(d); } catch (e) {}
+    if (m) minDocs[d] = m;
+    if (body.isConnected) drawMin(body, m);
+  }
+  function renderMin() {
+    const box = $('minList'); if (!box) return;
+    box.textContent = '';
+    if (minDates === undefined) { $('minEmpty').hidden = true; box.append(el('p', 'rep-empty', '불러오는 중…')); return; }
+    $('minEmpty').hidden = minDates.length > 0;
+    minDates.forEach((d, i) => {
+      const mt = minMeta[d] || {}, open = (i === 0) !== minFlip.has(d);
+      const card = el('article', 'min-card'), head = el('button', 'min-h'), body = el('div', 'min-b');
+      head.type = 'button'; head.setAttribute('aria-controls', 'mb-' + d); body.id = 'mb-' + d;
+      const arrow = el('span', 'min-a');
+      head.append(el('span', 'min-t', mt.title || md(d) + ' (' + dow(d) + ') 회의록'), arrow, el('span', 'min-m', [md(d) + ' (' + dow(d) + ')', mt.time, mt.src].filter(Boolean).join(' · ')));
+      const set = (o) => { body.hidden = !o; head.setAttribute('aria-expanded', String(o)); arrow.textContent = o ? '▴' : '▾'; if (o) fillMin(body, d, mt.at); };
+      head.addEventListener('click', () => { set(body.hidden); minFlip.has(d) ? minFlip.delete(d) : minFlip.add(d); });
+      card.append(head, body); box.append(card); set(open);
+    });
   }
 
   // 페이지 6 : 보기 (12/11 사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") — PC board.py show 날짜 "제목" "설명" 그림…
@@ -2553,6 +2626,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     subs.seeIndex = sub('see_index', (v) => { seeDates = arr(v && v.dates).filter(isDate).sort().reverse(); if (document.body.dataset.tab === 'see') renderSee(); });
     seeSubToday(); setInterval(() => { seeSubToday(); }, 60000);
     $('tabSee').addEventListener('click', () => setTab('see'));
+    $('tabMin').addEventListener('click', () => setTab('min'));
+    subs.minIndex = sub('min_index', (v) => { minDates = arr(v && v.dates).filter(isDate).sort().reverse(); minMeta = (v && v.meta) || {}; if (document.body.dataset.tab === 'min') renderMin(); });
     $('seeDay').addEventListener('change', () => seePick($('seeDay').value));
     $('seePrev').addEventListener('click', () => seeStep(-1));
     $('seeNext').addEventListener('click', () => seeStep(1));
@@ -2583,7 +2658,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     findOn($('fileFind'), () => 'file', renderFiles);
     findOn($('repFind'), () => (document.body.dataset.tab === 'pow' ? 'pow' : 'rep'), () => { if (!repOpen) renderReports(); });
     let t0 = 'day'; try { t0 = localStorage.getItem('mb_tab') || 'day'; } catch (e) {}
-    setTab(['rep', 'file', 'pow', 'log', 'see'].includes(t0) ? t0 : 'day');
+    setTab(['rep', 'file', 'pow', 'log', 'see', 'min'].includes(t0) ? t0 : 'day');
     $('chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
     $('chatText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
     $('chatText').addEventListener('focus', openDock);
