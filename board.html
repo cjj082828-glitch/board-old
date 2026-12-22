@@ -467,7 +467,8 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .of-btn[aria-expanded="true"] .of-a{color:var(--ink);border-color:var(--k,var(--accent))}
 .offc .grp ul{margin:0 0 10px}
 .offc .grp ul[hidden]{display:none}
-@media (min-width:880px){.offc .grp ul:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
+/* 단계는 차례가 있어 넓은 화면도 한 줄로 세우고 번호 (사용자 12/23 판 "이거 좌우 저렇게 해놓으면 순서가 어떻게 되지") */
+.offc .grp ul{counter-reset:of}.offc .item>.row{counter-increment:of}.offc .item>.row .t::before{content:counter(of) '. ';font-variant-numeric:tabular-nums}
 /* 엣지 일일업무 : 그날 체크한 업무를 엣지 '일일업무 등록'에 붙일 글로 모음, 고쳐 쓰고 복사 (사용자 12/9 판 "앳자애 알알업무 등록 매일 해야하니까 오늘업무나 별도 탭 니생각에 적절한곳에 내가 붙여넣을 수 있게") */
 .edge{border-top:1px solid var(--line);margin-top:12px;padding:12px 0 10px}
 .edge-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
