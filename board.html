@@ -454,6 +454,20 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .today-ongoing{border-top:1px solid var(--line);padding-top:12px}
 .today-ongoing .plate.sub{font-size:16px;margin:0 0 4px}
 @media (min-width:880px){.today-in{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}.today-in.solo{grid-template-columns:minmax(0,1fr)}.today-ongoing{border-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:24px}}
+/* 공사 등록 : 엣지 · 사무지원 등록 단계는 오늘 업무 목록에서 빼서 맨 아래 따로 — 공사마다 한 줄(남은 단계 · 다음), 누르면 단계 펼침 (사용자 12-23 판 "이거 그 사무지원에 엣지등록 업무는 별도로 빼자 오늘업무탭안에서 존재하더라도 아래에서 그것만을 위한 공간을 마련하거나 하자 저렇게 보니까 너무 정신없네") */
+.offc{border-top:1px solid var(--line);margin-top:12px;padding:12px 0 2px}
+.offc-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.offc-h .plate.sub{font-size:16px;margin:0}
+.offc .grp{padding:0}
+.of-btn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.of-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.of-t{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.of-n{font-size:15px;color:var(--ink-2);overflow-wrap:anywhere}
+.of-a{flex:none;padding:2px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sunken);color:var(--muted);font-size:13px;white-space:nowrap}
+.of-btn[aria-expanded="true"] .of-a{color:var(--ink);border-color:var(--k,var(--accent))}
+.offc .grp ul{margin:0 0 10px}
+.offc .grp ul[hidden]{display:none}
+@media (min-width:880px){.offc .grp ul:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
 /* 엣지 일일업무 : 그날 체크한 업무를 엣지 '일일업무 등록'에 붙일 글로 모음, 고쳐 쓰고 복사 (사용자 12/9 판 "앳자애 알알업무 등록 매일 해야하니까 오늘업무나 별도 탭 니생각에 적절한곳에 내가 붙여넣을 수 있게") */
 .edge{border-top:1px solid var(--line);margin-top:12px;padding:12px 0 10px}
 .edge-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
@@ -648,7 +662,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <div id="board" hidden>
     <div class="grid">
       <div class="col c-today">
-        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2><button class="btn sm" id="noteAll" type="button" aria-pressed="false" hidden>상세 다 펼치기</button></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="총괄이 일이 끝날 때마다 바로 써 넣음 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
+        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2><button class="btn sm" id="noteAll" type="button" aria-pressed="false" hidden>상세 다 펼치기</button></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="offc" id="offcBox" hidden><div class="offc-h"><h3 class="plate sub">공사 등록 (엣지 · 사무지원)</h3></div><ul class="list tasks" id="offcList"></ul></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="총괄이 일이 끝날 때마다 바로 써 넣음 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
       </div>
 
       <div class="col c-tasks">
@@ -844,8 +858,10 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (tasksBusy()) { deferred = true; return; }
     deferred = false;
     const d = dayDoc; if (!d) return;
-    const fa = document.activeElement, fid = fa && /^(chk|nb)-/.test(fa.id) ? fa.id : '';
-    fillList('todayList', todayItems(d));
+    const fa = document.activeElement, fid = fa && /^(chk|nb|of)-/.test(fa.id) ? fa.id : '';
+    const td = todayItems(d), og = offcGroups(td);
+    fillList('todayList', td.filter((x) => !og.has(String(x.group || ''))));
+    fillOffc(td, og);
     fillList('weekList', weekItems(d));
     fillList('waiting', d.waiting);
     fillOrders(d.orders);
@@ -875,6 +891,29 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (v === base || !v.trim()) { if (!checks.edge) return; delete checks.edge; }
     else { if (checks.edge && checks.edge.text === v) return; checks.edge = { text: v, base }; }
     pushChecks(); renderEdge();
+  }
+  // 공사 등록 : 묶음(group) 가운데 공사번호(CI…)가 있거나 엣지 · 사무지원 단계가 든 것 — 데이터(day json)는 그대로, 화면에서만 나눔 (사용자 12-23 판) · 낱말은 make_day.py OFFICE_WORDS · EDGE_WORDS와 같음
+  const OFFC = /엣지|시공평가|작업완료증빙|정산허용요청|월정산|착공전환|외주작업일지|시공관리|준공점검|이행증권|사무지원|공사완료등록|업무협조전/;
+  const offcOpen = new Set();
+  function offcGroups(a) { return new Set(a.filter((x) => x.group && (/\(CI\d{6,}\)/.test(x.group) || OFFC.test(x.text || ''))).map((x) => String(x.group))); }
+  function fillOffc(items, groups) {
+    const ul = $('offcList'); ul.replaceChildren();
+    $('offcBox').hidden = !groups.size;
+    for (const g of groups) {
+      const mem = items.filter((x) => String(x.group || '') === g), left = mem.filter((x) => !checks.done[String(x.id || '')]);
+      const li = el('li', 'grp'), b = el('button', 'of-btn'), body = el('span', 'of-b'), t = el('span', 'of-t', g), arrow = el('span', 'of-a'), sub = el('ul');
+      if (left.some((x) => x._must)) t.append(' ', el('span', 'chip must', '꼭'));
+      else if (left.some((x) => x.pri === 'high')) t.append(' ', el('span', 'chip hi', '높음'));
+      body.append(t, el('span', 'of-n', left.length ? '남은 단계 ' + left.length + '개 · 다음 : ' + (left[0].text || '') : '단계 다 함'));
+      b.type = 'button'; b.id = 'of-' + String(mem[0].id || g); sub.id = 'ofl-' + String(mem[0].id || g); b.setAttribute('aria-controls', sub.id);
+      const show = () => { const on = offcOpen.has(g); sub.hidden = !on; b.setAttribute('aria-expanded', String(on)); arrow.textContent = '단계 ' + (on ? '▴' : '▾'); };
+      b.addEventListener('click', () => { if (offcOpen.has(g)) offcOpen.delete(g); else offcOpen.add(g); show(); });
+      b.append(body, arrow); li.append(b);
+      const gn = mem.find((x) => x.groupNote);
+      if (gn) { const n = noteEl(gn.groupNote), w = el('li', 'item'); n.classList.add('grp-n'); w.append(n); sub.append(w); }
+      for (const x of mem) sub.append(itemRow(Object.assign({}, x, { pri: x._must ? x.pri : '' })));
+      show(); li.append(sub); ul.append(li);
+    }
   }
   function fillList(id, items) {
     const ul = $(id); ul.replaceChildren();
