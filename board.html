@@ -135,6 +135,17 @@ html.see-lock,html.see-lock body{overflow:hidden}
 .see-x.arm{background:var(--red);color:#1A0B0B;font-size:13px;font-weight:700}
 .see-m .btn.arm{background:var(--red);border-color:var(--red);color:#1A0B0B}
 .see-th[aria-current="true"] span{color:var(--ink);font-weight:700}
+.see-th span.noted{color:var(--accent);font-weight:700}
+/* 12-22 그림마다 메모 한 칸 : 그림 바로 밑, '크게'에선 화면 맨 아래에 붙음 (펜 켜면 숨김) · 폰에서 치는 동안엔 자판에 안 가리게 위 단추 줄 밑으로 */
+.see-note{margin-top:8px}
+.see-note[hidden]{display:none}
+.see-note .memo-in{height:38px;margin:0;font-size:16px}
+.see-note .memo-in:not(:focus){border-color:var(--line)}
+.see-stage.full+.see-note{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#0E1013 82%,transparent)}
+.see-stage.full.noted:not(.pen) .see-fcap{bottom:calc(52px + env(safe-area-inset-bottom,0px));padding-bottom:4px}
+.see-stage.full.noted:not(.pen) .see-ctl.b{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.see-stage.full.pen+.see-note{display:none}
+@media (pointer:coarse){.see-stage.full+.see-note:focus-within{top:calc(54px + env(safe-area-inset-top,0px));bottom:auto;padding-bottom:6px}}
 .see-chat{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto;padding:10px;background:var(--sunken);cursor:pointer}
 .see-chat .msg{max-width:94%;padding:6px 10px;font-size:14.5px}
 .see-chat .msg .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -624,6 +635,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
           <div class="see-ctl b see-pen" id="seePen"><button class="pen-c" type="button" data-c="0" style="--c:#FF2B2B" aria-label="빨강"></button><button class="pen-c" type="button" data-c="1" style="--c:#2F7BFF" aria-label="파랑"></button><button class="pen-w" type="button" data-w="0" style="--w:3px" aria-label="가늘게"><i></i></button><button class="pen-w" type="button" data-w="1" style="--w:8px" aria-label="굵게"><i></i></button><button class="btn k" id="seeUndo" type="button" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn k" id="seeRedo" type="button" aria-label="다시 하기" title="다시 하기 (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="btn" id="seeClear" type="button" title="이 그림 선 다 지우기 (되돌리기로 살림)">지우기</button><button class="btn solid" id="seeSend" type="button" title="원래 해상도로 합쳐 대화에 첨부">보내기</button></div>
           <div class="see-fcap" id="seeFcap"></div>
         </div>
+        <div class="see-note" id="seeNote" hidden><input class="memo-in" id="seeNoteIn" type="text" maxlength="300" placeholder="이 그림 메모" aria-label="이 그림 메모" autocomplete="off" enterkeyhint="done"></div>
         <div class="see-cap"><div class="see-t" id="seeTitle"></div><div class="see-d" id="seeText"></div><div class="see-m" id="seeMeta"></div></div>
       </div>
       <aside class="see-side">
@@ -1273,6 +1285,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   async function sendChat() {
     const v = $('chatText').value.trim();
     if (!v && !attPending.length) return;
+    noteSend();   // 모으던 보기 메모도 이 글과 같이 (12-22)
     const cd = kstToday();   // 대화는 지난 판을 보고 있어도 늘 오늘 대화로 (사용자 11/2 "오늘이 아니면 채팅을 못 치는 거 같은데, 불편해")
     $('chatText').value = ''; growChat();
     waitingSince = Date.now();
@@ -1421,6 +1434,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       seeTodayDoc = v || null;
       // 12/11 펜을 켜고 그리는 중이면 안 넘어가고 알림만
       if (!first && fresh.length && document.body.dataset.tab === 'see' && penOn) toast('새 그림이 올라왔어 · 펜 끄고 작은 그림에서');
+      else if (!first && fresh.length && document.body.dataset.tab === 'see' && noteOn()) toast('새 그림이 올라왔어 · 메모 다 쓰고 작은 그림에서');   // 12-22 메모 쓰는 중에도 안 넘어감
       else if (!first && fresh.length && document.body.dataset.tab === 'see') {   // 보기 탭에 있으면 새 그림으로 바로 (다른 날 보던 중이어도)
         if (subs.seeDay) { subs.seeDay(); subs.seeDay = null; }
         seeDay = d; seeSel = { e: fresh[fresh.length - 1].id, i: 0 };
@@ -1466,7 +1480,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
   function seeSize() {   // 무대 높이 = 화면 − 탭 막대 − 날짜 줄 − 아래 입력줄 (폰에서 그림이 한 화면에)
     const tabs = $('tabs').getBoundingClientRect().height || 50, dock = $('board').hidden ? 0 : ($('chatForm').getBoundingClientRect().height + 22 || 64);
-    $('seeStage').style.setProperty('--see-h', Math.max(260, Math.round(innerHeight - tabs - dock - 56)) + 'px');
+    $('seeStage').style.setProperty('--see-h', Math.max(260, Math.round(innerHeight - tabs - dock - 102)) + 'px');   // 102 = 날짜 줄 56 + 메모 칸 46 (12-22)
   }
   function renderSee() {
     const keep = seeKeep; seeKeep = false;
@@ -1482,7 +1496,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeEmpty').hidden = !!items.length; $('seeCols').hidden = !items.length;
     $('seeEmpty').textContent = wait ? '불러오는 중…' : (seeDates || []).length ? '이날 올린 그림이 없어' : '아직 올린 그림이 없어 · 대화하다 도면 · 사진을 여기 크게 올려 줄게';
     seeBadge(); renderSeeChat();
-    if (!items.length) { seeView.clear(); return; }
+    if (!items.length) { noteShow(null); seeView.clear(); return; }
     let k = seeSel ? items.findIndex((x) => x.e.id === seeSel.e && x.i === seeSel.i) : -1;
     if (k < 0 && seeSel) k = items.findIndex((x) => x.e.id === seeSel.e);
     if (k < 0) k = items.findIndex((x) => x.e === ents[ents.length - 1]);   // 처음엔 가장 최근 묶음 첫 그림
@@ -1494,7 +1508,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       if (j === k) b.setAttribute('aria-current', 'true');
       const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
       const src = x.f.th || x.f; pageUrl(src).then((u) => { if (u) im.src = u; });
-      b.append(im, el('span', null, seeStem(x.f.name) || x.e.title || '그림'));
+      b.dataset.f = x.f.id; b.dataset.n = seeStem(x.f.name) || x.e.title || '그림';   // 글은 noteDraw 가 넣음 (메모가 있으면 메모, 없으면 이름)
+      b.append(im, el('span', null, b.dataset.n));
       b.addEventListener('click', () => { seeKeep = !!seeSel && seeSel.e === x.e.id; seeSel = { e: x.e.id, i: x.i }; renderSee(); });
       const xb = el('button', 'see-x', '×'); xb.type = 'button'; xb.setAttribute('aria-label', '이 그림 내리기'); xb.title = '한 번 더 누르면 내림';
       xb.addEventListener('click', () => seeArm(xb, '×', '내릴까?', () => seeDrop(day, x.e.id, x.f.id, xb)));
@@ -1512,7 +1527,61 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeFcap').textContent = (cur.e.title || '') + (arr(cur.e.imgs).length > 1 ? ' · ' + seeStem(cur.f.name) : '');
     $('seeNav').hidden = items.length < 2; $('seePos').textContent = (k + 1) + ' / ' + items.length;
     $('seePrev').disabled = k <= 0; $('seeNext').disabled = k >= items.length - 1;
+    noteSub(seeDay); noteShow(cur);
     seeView.show(cur.f, keep);
+  }
+  // 12-22 그림마다 메모 (사용자 12-22 판 "보기탭에 내가 메모 쓸수있게 해줄래 너가 그거보고 하면될거같은데 열화상") — PC 읽기 board.py see-memo 날짜 [묶음id]
+  //  seememo_<그림 올린 날> 의 m 배열에 덧붙이기만 {id, f:그림 id, s:묶음 id, n:그림 이름, no:'3/12', t:글 ('' = 지움), at} → 그림마다 at 이 가장 늦은 줄이 지금 메모 (폰 · PC에서 같이 써도 서로 안 덮음, see_ 와 따로라 show · put-day 에도 남음)
+  //  칸은 하나를 늘 두고 그림이 바뀔 때만 글을 갈아 끼움 → 판이 새로 그려져도 쓰던 글이 남음 · 그림이 바뀌거나 칸을 떠나면 저장
+  //  감시 알림 = 오늘 chat_ 에 event 줄 : 마지막으로 쓴 뒤 15초 (길어도 첫 메모 뒤 2분) 모아 한 번에 · 대화를 보내거나 판을 내리면 바로
+  const NOTE_WAIT = 15000, NOTE_CAP = 120000;
+  const notes = {}, noteQ = new Map();   // notes[날][그림 id] = {t, at} · noteQ = 아직 안 알린 것
+  let noteDay = '', noteCur = null, noteTimer = 0, noteFirst = 0;
+  const noteOn = () => document.activeElement === $('seeNoteIn');
+  const noteOf = (d, f) => { const x = notes[d] && notes[d][f]; return (x && x.t) || ''; };
+  function noteTake(d, f, t, at) { const m = notes[d] = notes[d] || {}; if (!m[f] || String(at) >= m[f].at) m[f] = { t: String(t || ''), at: String(at) }; }
+  function noteSub(d) {
+    if (noteDay === d) return;
+    if (subs.seeNote) subs.seeNote();
+    noteDay = d;
+    subs.seeNote = subList('seememo_' + d, (l) => { for (const x of l) if (x && x.f) noteTake(d, x.f, x.t, x.at); if (d === noteDay) noteDraw(); });
+  }
+  function noteShow(x) {   // 지금 그림의 메모 칸 (x 없으면 숨김)
+    const inp = $('seeNoteIn'), k = x ? seeDay + '|' + x.f.id : '';
+    if (noteCur && noteCur.k !== k) { if (noteOn()) inp.blur(); noteSave(); noteCur = null; }
+    $('seeNote').hidden = !x; $('seeStage').classList.toggle('noted', !!x);
+    if (!x) return;
+    if (!noteCur) { const t = noteOf(seeDay, x.f.id); noteCur = { k, d: seeDay, base: t }; inp.value = t; }
+    noteCur.f = x.f; noteCur.e = x.e; noteCur.no = (x.i + 1) + '/' + arr(x.e.imgs).length;
+    noteDraw();
+  }
+  function noteDraw() {   // 받은 메모를 칸 · 작은 그림에 — 쓰던 글이 있으면 칸은 안 건드림
+    const c = noteCur, inp = $('seeNoteIn');
+    if (c) { const t = noteOf(c.d, c.f.id); if (t !== c.base && inp.value.trim() === c.base) { c.base = t; inp.value = t; } }
+    $('seeThumbs').querySelectorAll('.see-th').forEach((b) => { const t = noteOf(seeDay, b.dataset.f), s = b.querySelector('span'); s.textContent = t || b.dataset.n; s.classList.toggle('noted', !!t); });
+  }
+  function noteSave() {
+    const c = noteCur; if (!c) return;
+    const t = $('seeNoteIn').value.trim(), was = c.base; if (t === was) return;
+    const at = nowIso(), f = c.f.id, q = noteQ.get(f);
+    c.base = t; noteTake(c.d, f, t, at);
+    append('seememo_' + c.d, { id: uid(), f, s: c.e.id, n: c.f.name || '', no: c.no, t, at }).catch(writeFailed);
+    noteQ.set(f, { d: c.d, s: c.e.id, was: q ? q.was : was, t, text: '보기 메모 · ' + md(c.d) + ' · ' + (c.e.title || '제목 없음') + ' · ' + c.no + ' ' + seeStem(c.f.name) + ' → ' + (t || '지움') });
+    if (noteQ.get(f).was === t) noteQ.delete(f);   // 알리기 전에 도로 돌려놓음
+    noteLater(); noteDraw();
+  }
+  function noteLater() {
+    clearTimeout(noteTimer); if (!noteQ.size) { noteFirst = 0; return; }
+    if (!noteFirst) noteFirst = Date.now();
+    noteTimer = setTimeout(noteSend, Math.max(0, Math.min(NOTE_WAIT, noteFirst + NOTE_CAP - Date.now())));
+  }
+  async function noteSend() {   // 모은 것을 한 번에 덧붙임 → 감시도 한 번만 깨움
+    clearTimeout(noteTimer); noteFirst = 0;
+    const l = [...noteQ]; noteQ.clear(); if (!l.length) return;
+    try {
+      const m = await Promise.all(l.map(([f, q]) => enc({ id: uid(), from: 'event', text: q.text, at: nowIso(), kind: 'see-memo', item: f, sid: q.s, date: q.d })));
+      await ref('chat_' + kstToday()).set({ m: firebase.firestore.FieldValue.arrayUnion(...m) }, { merge: true });
+    } catch (e) { writeFailed(); }
   }
   function seeArm(btn, idle, label, go) {   // 한 번 = 물음, 4초 안에 한 번 더 = 내림 (보고서 지우기와 같은 꼴)
     if (btn.dataset.arm) { clearTimeout(+btn.dataset.arm); delete btn.dataset.arm; btn.classList.remove('arm'); return go(); }
@@ -1779,7 +1848,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     setTab('see'); seeFullOn(); seeView.pen(true);
   }
   function seeTempShow() {
-    const t = seeTemp;
+    const t = seeTemp; noteShow(null);
     $('seeEmpty').hidden = true; $('seeCols').hidden = false; $('seeNav').hidden = true;
     $('seeTitle').textContent = t.f.label; $('seeText').hidden = true; $('seeMeta').replaceChildren(el('span', null, t.from));
     $('seeFcap').textContent = t.f.label;
@@ -2665,6 +2734,14 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeFit').addEventListener('click', () => seeView.fit());
     $('seeFull').addEventListener('click', () => { if ($('seeStage').classList.contains('full')) seeFullOff(); else seeFullOn(); });
     $('seeChat').addEventListener('click', () => { if ($('board').hidden) return; openDock(); });
+    $('seeNoteIn').addEventListener('blur', noteSave);
+    $('seeNoteIn').addEventListener('input', () => { if (noteQ.size) noteLater(); });   // 잇달아 쓰는 동안은 더 모음
+    $('seeNoteIn').addEventListener('keydown', (e) => {   // 할 일 메모와 같게 : 엔터 = 저장, Esc = 쓰던 것 되돌림
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); }
+      else if (e.key === 'Escape') { e.stopPropagation(); if (noteCur) e.target.value = noteCur.base; e.target.blur(); }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { noteSave(); if (!noteOn()) noteSend(); } });   // 판을 내리면 모으던 것 바로
+    window.addEventListener('pagehide', () => { noteSave(); noteSend(); });
     document.addEventListener('keydown', (e) => {
       if (document.body.dataset.tab !== 'see' || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
       // 12/11 펜 되돌리기 Ctrl+Z · 다시 하기 Ctrl+Shift+Z · Ctrl+Y (한글 자판이어도 e.code로) · Esc = 크게 닫기, 크게가 아니면 펜 끔 (한 번에 하나만 — 대화창 닫기 Esc까지 안 감)
