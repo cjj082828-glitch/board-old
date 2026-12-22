@@ -64,7 +64,7 @@ h1 .w{color:var(--muted);font-weight:500}
 .tab-n{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--sunken);color:var(--ink-2)}
 .tab[aria-selected="true"] .tab-n{background:color-mix(in srgb,#1C0A0A 16%,transparent);color:#1C0A0A}
 .daynav{display:flex;align-items:center;gap:6px}   /* 지난 판 보기 (사용자 11/2 "그전 것도 보이게 하자") — 지난 날도 체크·메모 됨 (11/18) */
-.daynav .day-pick{height:34px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23AEB5BF' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}   /* 날짜 고르기 = 누르면 한 달 달력, 판 있는 날만 누름 (사용자 12-21 판 "이렇게 말고 달력형태로 나오게") */
+.day-pick{height:34px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23AEB5BF' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}   /* 날짜 고르기 = 누르면 한 달 달력, 판 있는 날만 누름 (사용자 12-21 판 "이렇게 말고 달력형태로 나오게") · 보기 탭 올린 날 · 내일 TBM 날짜도 같은 단추 (사용자 12-22 판 "이거도 다 달력형태 모든거 다 달력형태 날짜뜨는건") */
 .daynav .btn{height:34px;padding:0 10px}
 body.past #dLabel{color:var(--amber);font-weight:700}
 .out{margin-left:auto;border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:6px 4px}
@@ -98,7 +98,6 @@ body:not([data-tab="min"]) #minPage{display:none!important}   /* 회의록 탭 (
 .tab-n.new{background:#FF5A5A;color:#1C0A0A}
 .tab[aria-selected="true"] .tab-n.new{background:#1C0A0A;color:#FF8A8A}
 .see-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.see-bar select{height:34px;max-width:100%;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px}
 .see-n{font-size:13.5px;color:var(--muted)}
 .see-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 @media (min-width:900px){.see-cols{grid-template-columns:minmax(0,1fr) 340px}}
@@ -473,7 +472,6 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .field input[type=text],textarea,select,.fill{min-width:0;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface)}
 input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none}
 .fill{width:100%}
-.inputs input[type=date]{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface)}
 textarea{height:auto;min-height:64px;padding:9px 11px;resize:vertical;width:100%;line-height:1.5}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 .inlist{list-style:none;margin:10px 0 0;padding:0}
@@ -612,7 +610,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </section>
 
   <section class="reports" id="seePage">
-    <div class="see-bar"><select id="seeDay" aria-label="올린 날"></select><span class="see-n" id="seeN"></span></div>
+    <div class="see-bar"><button class="day-pick" id="seeDay" type="button" aria-label="그림 올린 날 고르기" aria-haspopup="dialog" hidden></button><span class="see-n" id="seeN"></span></div>
     <p class="rep-empty" id="seeEmpty" hidden>아직 올린 그림이 없어 · 대화하다 도면 · 사진을 여기 크게 올려 줄게</p>
     <div class="see-cols" id="seeCols">
       <div class="see-main">
@@ -652,7 +650,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
         <section class="sec sec-reg kk" style="--k:var(--c2)"><div class="sec-h"><h2 class="plate">정기 업무</h2><span class="aside k">매달·매주 반복</span></div><ol class="timeline" id="upRegular"></ol></section>
         <section class="sec kk" style="--k:#9FB3C8"><div class="sec-h"><h2 class="plate">회의 때 말할 것</h2></div><ul class="say" id="meeting"></ul></section>
         <section class="sec kk" style="--k:#9FB3C8">
-          <div class="sec-h"><h2 class="plate">내일 TBM</h2><span class="aside"><label for="tbmDate" class="k">날짜</label><input type="date" id="tbmDate"></span></div>
+          <div class="sec-h"><h2 class="plate">내일 TBM</h2><span class="aside"><label for="tbmDate" class="k">날짜</label><button class="day-pick" id="tbmDate" type="button" aria-label="TBM 날짜 고르기" aria-haspopup="dialog"></button></span></div>
           <form class="tbm-form" id="tbmForm" autocomplete="off">
             <div class="pp-grid" id="tbmPeople"></div>
             <div><label class="lbl2" for="tbmWork">작업</label><textarea id="tbmWork" maxlength="500" placeholder="예: 분전반 점검, 발전기 무부하 운전, 공사 입회"></textarea></div>
@@ -1305,8 +1303,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     });
     $('tbmWork').addEventListener('input', markDirty);
     $('tbmVendors').addEventListener('input', markDirty);
-    $('tbmDate').value = tbmDate;
-    $('tbmDate').addEventListener('change', () => { if (!isDate($('tbmDate').value)) return; tbmDate = $('tbmDate').value; tbmDirty = false; watchTbm(); });
+    dayTxt($('tbmDate'), tbmDate);
+    miniCal($('tbmDate'), () => logAdd(kstToday(), 365));   // 미리 적는 칸이라 앞날도 다 누름
+    $('tbmDate').addEventListener('change', () => { if (!isDate($('tbmDate').value)) return; tbmDate = $('tbmDate').value; dayTxt($('tbmDate'), tbmDate); tbmDirty = false; watchTbm(); });
   }
   function markDirty() { tbmDirty = true; $('tbmSaved').textContent = '저장 안 됨'; $('tbmSaved').classList.add('dirty'); }
   function fillTbm(src) {
@@ -1477,8 +1476,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const sel = $('seeDay'), days = (seeDates || []).slice();   // 올린 날 (최근 것 먼저)
     if (seeDay && !days.includes(seeDay)) days.push(seeDay);
     days.sort().reverse();
-    sel.replaceChildren(); for (const d of days) { const o = el('option', null, md(d) + ' (' + dow(d) + ')' + (d === kstToday() ? ' · 오늘' : '')); o.value = d; sel.append(o); }
-    sel.value = seeDay; sel.hidden = !days.length || (days.length < 2 && seeDay === seeTodayDate);
+    dayTxt(sel, seeDay); sel.hidden = !days.length || (days.length < 2 && seeDay === seeTodayDate);
     const items = seeFlat(), ents = seeList(seeDoc), wait = !seeDay || seeDoc === undefined;
     $('seeN').textContent = ents.length ? '그림 ' + items.length + '장' + (ents.length > 1 ? ' · ' + ents.length + '건' : '') : '';
     $('seeEmpty').hidden = !!items.length; $('seeCols').hidden = !items.length;
@@ -1830,7 +1828,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       }
     }
     function step(k) { if (k > 0 && nx.disabled) return; m += k; if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; } draw(); }
-    function place() { const r = inp.getBoundingClientRect(); box.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - box.offsetHeight - 8)) + 'px'; box.style.left = Math.max(8, Math.min(r.left, innerWidth - box.offsetWidth - 8)) + 'px'; }
+    function place() { const r = inp.getBoundingClientRect(); box.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - box.offsetHeight - 8)) + 'px'; box.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - box.offsetWidth - 8)) + 'px'; }
     function open() { const v = /^\d{4}-\d{2}-\d{2}$/.test(inp.value) ? inp.value : kstToday(); y = +v.slice(0, 4); m = +v.slice(5, 7); acc = 0; draw(); box.hidden = false; place(); }
     function close() { box.hidden = true; }
     inp.addEventListener('click', () => (box.hidden ? open() : close()));
@@ -2515,10 +2513,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     }
     showState(''); renderAll(); setDayNav();
   }
+  function dayTxt(b, d) { b.value = d || ''; b.textContent = d ? md(d) + ' (' + dow(d) + ')' + (d === kstToday() ? ' · 오늘' : '') : '날짜'; }   // 날짜 단추(.day-pick) 값 · 글
   function setDayNav() {   // dates = 최근 것 먼저
     $('dayNav').hidden = !dates.length;
     const sel = $('daySel'), vd = viewDate || dates[0] || '';
-    sel.value = vd; sel.textContent = vd ? md(vd) + ' (' + dow(vd) + ')' + (vd === kstToday() ? ' · 오늘' : '') : '날짜';
+    dayTxt(sel, vd);
     const i = dates.indexOf(viewDate);
     $('prevDay').disabled = i < 0 || i >= dates.length - 1; $('nextDay').disabled = i <= 0;
     $('toToday').hidden = !dates.includes(kstToday());
@@ -2657,6 +2656,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('tabSee').addEventListener('click', () => setTab('see'));
     $('tabMin').addEventListener('click', () => setTab('min'));
     subs.minIndex = sub('min_index', (v) => { minDates = arr(v && v.dates).filter(isDate).sort().reverse(); minMeta = (v && v.meta) || {}; if (document.body.dataset.tab === 'min') renderMin(); });
+    miniCal($('seeDay'), () => (seeDates && seeDates[0]) || kstToday(), (k) => (seeDates || []).includes(k));   // 그림 올린 날만 누름
     $('seeDay').addEventListener('change', () => seePick($('seeDay').value));
     $('seePrev').addEventListener('click', () => seeStep(-1));
     $('seeNext').addEventListener('click', () => seeStep(1));
