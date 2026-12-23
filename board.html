@@ -721,7 +721,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   const FB = {"apiKey": "AIzaSyD-D7JrKxQybk1ts3UPUEM-DY9S0v9Py-w", "authDomain": "automatic-becf5.firebaseapp.com", "projectId": "automatic-becf5", "storageBucket": "automatic-becf5.firebasestorage.app", "messagingSenderId": "610761387610", "appId": "1:610761387610:web:836eae72f3fec1eb09f263"};
   const $ = (id) => document.getElementById(id);
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-  const PEOPLE = ['센터장', '강파트너', '조파트너', '박파트너'];
+  let PEOPLE = [], SITE = '';   // 이 파일은 공개라 사람 호칭 · 건물 이름은 안 적고 로그인 뒤 판 자료 conf에서 읽음
   const STATUS = ['출근', '휴가', '오전 늦게', '출장', '교육', '기타'];
   const kstNow = () => new Date(Date.now() + 9 * 3600e3);
   const kstToday = () => kstNow().toISOString().slice(0, 10);
@@ -1364,8 +1364,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
 
   // 내일 TBM
-  function buildTbmForm() {
-    const box = $('tbmPeople');
+  function tbmPeopleBox() {
+    const box = $('tbmPeople'); box.textContent = '';
     PEOPLE.forEach((p, i) => {
       const w = el('div', 'pp');
       const lab = el('label', null, p); lab.htmlFor = 'pp-' + i;
@@ -1374,6 +1374,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       sel.addEventListener('change', markDirty);
       w.append(lab, sel); box.append(w);
     });
+  }
+  function buildTbmForm() {
     $('tbmWork').addEventListener('input', markDirty);
     $('tbmVendors').addEventListener('input', markDirty);
     dayTxt($('tbmDate'), tbmDate);
@@ -2267,7 +2269,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       const days = await logRange(logAdd(yms[0] + '-01', -1), yms[yms.length - 1] + '-31');   // 1일 10시·전일지침용으로 하루 앞부터
       const blob = await logZip(form, yms, days).generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = '부산메리츠타워_수변전일지_' + (year ? y + '년' : yms[0]) + '.xlsx'; document.body.append(a); a.click(); a.remove();
+      a.href = url; a.download = SITE + '수변전일지_' + (year ? y + '년' : yms[0]) + '.xlsx'; document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (e) { toast('엑셀 못 만듦 : ' + (e && e.message ? e.message : e)); }
     b.disabled = false; b.textContent = old;
@@ -2531,7 +2533,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
         if (!pdf) pdf = new window.jspdf.jsPDF({ orientation: h > w ? 'p' : 'l', unit: 'mm', format: [w, h] }); else pdf.addPage([w, h], h > w ? 'p' : 'l');
         pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, w, h);
       }
-      pdf.save('부산메리츠타워_' + String((repDoc && repDoc.title) || '보고서').replace(/[\\/:*?"<>|]/g, ' ').trim() + '.pdf');
+      pdf.save(SITE + String((repDoc && repDoc.title) || '보고서').replace(/[\\/:*?"<>|]/g, ' ').trim() + '.pdf');
     } catch (e) { toast('PDF 못 만듦 — ' + (e && e.message || e)); }
     finally { box.remove(); b.disabled = false; b.textContent = 'PDF'; }
   }
@@ -2938,6 +2940,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     document.addEventListener('focusout', () => setTimeout(() => { if (deferred && !tasksBusy()) renderTasks(); }, 0));
     $('tbmForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!PEOPLE.length) { toast('이름을 아직 못 읽었어 · 잠시 뒤 다시 저장해 줘'); return; }
       const people = {};
       PEOPLE.forEach((p, i) => { people[p] = $('pp-' + i).value; });
       const body = { date: tbmDate, people, work: $('tbmWork').value.trim(), vendors: $('tbmVendors').value.trim(), at: nowIso() };
@@ -2956,6 +2959,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       if (!dates.includes(kstToday())) { setDayNav(); showState('오늘 업무가 아직 안 올라왔어. 아침 TBM 발송 뒤 채워져. (위에서 지난 판은 볼 수 있어)'); $('board').hidden = true; $('foot').hidden = true; return; }
       go(kstToday());
     });
+    subs.conf = sub('conf', (v) => { SITE = v && v.site ? v.site + '_' : ''; const was = PEOPLE.map((p, i) => $('pp-' + i).value); PEOPLE = arr(v && v.people); tbmPeopleBox(); if (tbmDirty) PEOPLE.forEach((p, i) => { if (was[i]) $('pp-' + i).value = was[i]; }); else showTbm(); });
     subs.status = sub('status', (v) => { statusAt = (v && Date.parse(v.at)) || 0; paintCState(); });
     subs.doing = sub('doing', (v) => { doing = v || null; if (typingEl && typingEl.isConnected) typingEl.textContent = typingText(); });
     setInterval(paintCState, 60000);
@@ -3396,8 +3400,10 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       let a = 0; while (face[a].f <= .02) a++; let b = a; for (let i = a; i < M; i++) if (face[i].f > .02) b = i;
       const glass = [], round = []; for (let i = a; i <= b; i++) if (face[i].f > .02) { round.push(i); if (E[i].kind === 'g') glass.push(i); }
       const ground = () => {
-        cx.save(); cx.translate(cx0, foot); cx.scale(1, SP); const g = cx.createRadialGradient(0, 0, 0, 0, 0, 36 * r); g.addColorStop(0, 'rgba(150,180,215,.20)'); g.addColorStop(.62, 'rgba(150,180,215,.11)'); g.addColorStop(1, 'rgba(150,180,215,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 36 * r, 0, 7); cx.fill(); cx.restore();
-        poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,.34)'); cx.setLineDash(small ? [2, 3] : [4, 5]); poly(oval(ring, ring * .82, 0), null, 'rgba(176,200,226,.42)', 1); cx.setLineDash([]);
+        cx.globalAlpha = 1; const dig = clamp(Math.max(...F.slice(N).map((f) => f.s.x)), 0, 1), gl = oval(ring, ring * .82, 0), rim = gl.filter((p) => p[1] >= foot).sort((p, q) => p[0] - q[0]), th = Math.max(2.5, 2 * u);   // 지하 층을 고르면 땅이 옅어져 그 층이 보임
+        poly([...rim, ...rim.slice().reverse().map((p) => [p[0], p[1] + th])], '#56657A');
+        poly(gl, 'rgba(66,79,96,' + (.74 - .4 * dig).toFixed(2) + ')', 'rgba(206,222,241,.9)', small ? 1.2 : 1.6);
+        poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,' + (.42 - .2 * dig).toFixed(2) + ')');
       };
       const up1 = (i) => F[i] && F[i].s.t > .5;
       for (let i = A - 1; i >= 0; i--) {
@@ -3640,11 +3646,11 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       const face = E.map((e) => { const f = e.nx * sn + e.ny * cs; return { f, l: clamp(f * .78 - (e.nx * cs - e.ny * sn) * .42 + .04, 0, 1) }; });
       let a = 0; while (face[a].f <= .02) a++; let b = a; for (let i = a; i < M; i++) if (face[i].f > .02) b = i;
       const glass = [], round = []; for (let i = a; i <= b; i++) if (face[i].f > .02) { round.push(i); if (E[i].kind === 'g') glass.push(i); }
-      const ground = () => {   // 땅 : 지하는 비쳐 보이고 그 위에 번지는 빛 · 그림자 · 땅 금
-        cx.globalAlpha = 1;
-        cx.save(); cx.translate(cx0, foot); cx.scale(1, SP); const gr = cx.createRadialGradient(0, 0, 0, 0, 0, 36 * r); gr.addColorStop(0, 'rgba(150,180,215,.20)'); gr.addColorStop(.62, 'rgba(150,180,215,.11)'); gr.addColorStop(1, 'rgba(150,180,215,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, 36 * r, 0, 7); cx.fill(); cx.restore();
-        poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,.34)');
-        cx.setLineDash(small ? [2, 3] : [4, 5]); poly(oval(33, 27, 0), null, 'rgba(176,200,226,.42)', 1); cx.setLineDash([]);
+      const ground = () => {   // 땅 : 두께 있는 판 — 지상 · 지하 금이 또렷하게 (12-23 사용자 "지상 지하경계도 너무투명한거같기도하고")
+        cx.globalAlpha = 1; const dig = clamp(Math.max(...F.slice(N).map((f) => f.s.x)), 0, 1), gl = oval(33, 27, 0), rim = gl.filter((p) => p[1] >= foot).sort((p, q) => p[0] - q[0]), th = Math.max(2.5, 2 * u);   // 지하 층을 고르면 땅이 옅어져 그 층이 보임
+        poly([...rim, ...rim.slice().reverse().map((p) => [p[0], p[1] + th])], '#56657A');
+        poly(gl, 'rgba(66,79,96,' + (.74 - .4 * dig).toFixed(2) + ')', 'rgba(206,222,241,.9)', small ? 1.2 : 1.6);
+        poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,' + (.42 - .2 * dig).toFixed(2) + ')');
       };
       const hot = (i) => F[i] && F[i].s.t > .5;
       for (let i = A - 1; i >= 0; i--) {   // 지하 6층부터 위로
