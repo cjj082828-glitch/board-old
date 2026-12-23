@@ -80,12 +80,12 @@ body[data-tab="see"] #state,body[data-tab="see"] #board .grid,body[data-tab="see
 body:not([data-tab="see"]) #seePage{display:none!important}
 body[data-tab="min"] #state,body[data-tab="min"] #board .grid,body[data-tab="min"] .progress,body[data-tab="min"] #foot{display:none!important}
 body:not([data-tab="min"]) #minPage{display:none!important}   /* 회의록 탭 (사용자 12-21 PC "듣고 회의록 써줘 판에 회의록탭만들어서") */
+.min-bar{margin-bottom:12px}body[data-tab="min"] #dayNav{display:none}   /* 회의록도 날짜 줄 하나로 (사용자 12-23 "왼쪽오른쪽으로 날짜옮기게 달력형태도 우리 업무판 전체처럼") */
 .min-list{display:flex;flex-direction:column;gap:12px;max-width:920px}
 .min-card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;background:var(--surface);min-width:0}
-.min-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.min-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .min-t{font-size:16.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .min-m{grid-column:1;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
-.min-a{grid-column:2;grid-row:1 / 3;color:var(--muted);font-size:14px}
 .min-b{padding:2px 14px 14px;border-top:1px solid var(--line)}
 .min-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding-top:10px;font-size:14px;color:var(--ink-2)}
 .min-k{margin-right:6px;color:var(--muted)}
@@ -206,7 +206,7 @@ html.see-lock .toast{z-index:50;width:max-content;text-align:center}
 @media (max-width:520px){.tabs>.seg{gap:2px;padding:3px}.seg .tab{padding:0 6px;font-size:13.5px;gap:4px}.seg .tab-n{padding:1px 5px}}   /* 11/20 탭 5개(전력관리 더함) — 숫자 붙어도 폰 한 줄 */
 @media (max-width:380px){.seg .tab{padding:0 4px;font-size:13px;gap:3px}.seg .tab-n{padding:1px 4px;font-size:11.5px}}   /* 360px 폰 */
 @media (max-width:600px){.seg .tab{padding:0 8px;gap:4px}} @media (max-width:520px){.seg .tab{padding:0 3px;gap:3px}.seg .tab-n{padding:1px 4px}} @media (max-width:380px){.seg .tab{padding:0 2px;gap:2px}.seg .tab-n{padding:1px 3px}}   /* 12/3 글자 1px 키운 뒤 (사용자 판 "텍스트 1만 올려봐봐") 탭 한 줄 — 360 · 390 · 530px에서 잼 */
-@media (max-width:520px){.tabs{flex-wrap:nowrap}.tabs:has(#repSel:not([hidden])){flex-wrap:wrap}.tabs>.seg{flex-wrap:wrap;min-width:0}.tabs>.out{flex-shrink:0;white-space:nowrap}}   /* 12/11 보기 탭 더해 폰에서 탭 줄이 화면 밖으로 넘침 (자료 수 붙으면 390px에서 425px) → 넘치면 탭 칸 안에서 두 줄, 로그아웃은 그 오른쪽 */
+@media (max-width:520px){.tabs{flex-wrap:nowrap}body:is([data-tab="rep"],[data-tab="pow"]) .tabs:has(#repSel:not([hidden])){flex-wrap:wrap}.tabs>.seg{flex-wrap:wrap;min-width:0}.tabs>.out{flex-shrink:0;white-space:nowrap}}   /* 12/11 보기 탭 더해 폰에서 탭 줄이 화면 밖으로 넘침 (자료 수 붙으면 390px에서 425px) → 넘치면 탭 칸 안에서 두 줄, 로그아웃은 그 오른쪽 */
 .rep-card:disabled{cursor:progress;opacity:.7}
 /* 자료실 : 보고서 카드와 달리 한 줄 목록, 여러 개 보낸 건 묶음 + '모두 받기' (사용자 10/30) */
 .file-list{display:flex;flex-direction:column;gap:8px;max-width:960px}
@@ -280,7 +280,7 @@ html.see-lock .toast{z-index:50;width:max-content;text-align:center}
 .btn.del{color:var(--red)}
 .btn.sm{height:30px;padding:0 12px;font-size:14px}
 #repSel{margin-left:auto}
-#repSel:not([hidden]) ~ .out{margin-left:0}
+body:is([data-tab="rep"],[data-tab="pow"]) #repSel:not([hidden]) ~ .out{margin-left:0}
 body:not([data-tab="rep"]):not([data-tab="pow"]) #repSel,body:not([data-tab="rep"]):not([data-tab="pow"]) #repSelDel{display:none!important}
 .rep-item{position:relative;display:flex;min-width:0}
 .rep-item>.rep-card{flex:1;padding-right:64px}
@@ -632,6 +632,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
 
   <section class="reports" id="minPage">
     <p class="rep-empty" id="minEmpty" hidden>아직 회의록이 없어 · 아침 회의 녹음을 받으면 여기 올려 줄게</p>
+    <div class="daynav min-bar" id="minBar" hidden><button class="btn" id="minPrev" type="button" aria-label="앞 회의록">‹</button><button class="day-pick" id="minDay" type="button" aria-label="회의록 날짜 고르기" aria-haspopup="dialog"></button><button class="btn" id="minNext" type="button" aria-label="다음 회의록">›</button><button class="btn" id="minNew" type="button">최근</button></div>
     <div class="min-list" id="minList"></div>
   </section>
 
@@ -955,6 +956,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const li = el('li', 'item' + (it._must ? ' must' : ''));
     const on = !!checks.done[id];
     if (on) li.classList.add('done');
+    if (arr(it.fl).length) li.dataset.fl = it.fl.join(',');
     const row = el('div', 'row');
     const box = document.createElement('input');
     box.type = 'checkbox'; box.id = 'chk-' + id; box.checked = on; box.disabled = !id;
@@ -1405,8 +1407,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
 
   // 페이지 7 : 회의록 (사용자 12-21 PC "듣고 회의록 써줘 판에 회의록탭만들어서") — PC board.py minutes 날짜 회의록.json
   //  min_<날짜> {date, at, title, time, place, who, src, sections:[{h, items:[…]}]} + min_index {dates, meta:{날짜:{title, time, src, at}}}
-  //  카드 머리는 min_index만으로 그리고 안 글은 펼칠 때 받음 — 맨 위(최근) 하나만 처음에 펼침, 다시 그려도 펴고 접은 것 그대로 (minFlip)
-  let minDates, minMeta = {}; const minDocs = {}, minFlip = new Set();
+  //  하루에 하나씩 봄 : ‹ › · 달력은 회의록 있는 날만 (사용자 12-23) · minDay '' = 늘 최근 것, 머리는 min_index로 · 안 글은 그날 것만 받음
+  let minDates, minMeta = {}; const minDocs = {}; let minDay = '';
   async function minGet(d) { const s = await ref('min_' + d).get(); const x = s.exists ? s.data() : null; return x && typeof x.v === 'string' ? await dec(x.v) : null; }
   function minText(m) {   // 복사 글 = 보고서 꼴 (제목 · 일시 · 장소 · 참석, 1. 칸 제목 · 1) 줄) — 녹음 파일 이름은 안 넣음
     const d = isDate(m.date) ? m.date.replace(/-/g, '. ') + '.(' + dow(m.date) + ')' : '';
@@ -1420,7 +1422,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
   function drawMin(body, m) {
     body.textContent = '';
-    if (!m) { body.append(el('p', 'rep-empty', '회의록을 못 받았어 · 다시 펼쳐 봐')); return; }
+    if (!m) { body.append(el('p', 'rep-empty', '회의록을 못 받았어 · 날짜를 다시 눌러 봐')); return; }
     const top = el('div', 'min-top');
     for (const [k, v] of [['장소', m.place], ['참석', m.who]]) if (v) { const sp = el('span'); sp.append(el('span', 'min-k', k), v); top.append(sp); }
     const b = copyBtn(minText(m)); b.title = '회의록 글 통째 복사'; top.append(b); body.append(top);
@@ -1441,18 +1443,17 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const box = $('minList'); if (!box) return;
     box.textContent = '';
     if (minDates === undefined) { $('minEmpty').hidden = true; box.append(el('p', 'rep-empty', '불러오는 중…')); return; }
-    $('minEmpty').hidden = minDates.length > 0;
-    minDates.forEach((d, i) => {
-      const mt = minMeta[d] || {}, open = (i === 0) !== minFlip.has(d);
-      const card = el('article', 'min-card'), head = el('button', 'min-h'), body = el('div', 'min-b');
-      head.type = 'button'; head.setAttribute('aria-controls', 'mb-' + d); body.id = 'mb-' + d;
-      const arrow = el('span', 'min-a');
-      head.append(el('span', 'min-t', mt.title || md(d) + ' (' + dow(d) + ') 회의록'), arrow, el('span', 'min-m', [md(d) + ' (' + dow(d) + ')', mt.time, mt.src].filter(Boolean).join(' · ')));
-      const set = (o) => { body.hidden = !o; head.setAttribute('aria-expanded', String(o)); arrow.textContent = o ? '▴' : '▾'; if (o) fillMin(body, d, mt.at); };
-      head.addEventListener('click', () => { set(body.hidden); minFlip.has(d) ? minFlip.delete(d) : minFlip.add(d); });
-      card.append(head, body); box.append(card); set(open);
-    });
+    $('minEmpty').hidden = minDates.length > 0; $('minBar').hidden = !minDates.length;
+    if (!minDates.length) return;
+    if (!minDates.includes(minDay)) minDay = '';
+    const d = minDay || minDates[0], i = minDates.indexOf(d), mt = minMeta[d] || {};
+    dayTxt($('minDay'), d); $('minPrev').disabled = i >= minDates.length - 1; $('minNext').disabled = i <= 0; $('minNew').style.visibility = i ? '' : 'hidden';
+    const card = el('article', 'min-card'), head = el('div', 'min-h'), body = el('div', 'min-b');
+    head.append(el('span', 'min-t', mt.title || md(d) + ' (' + dow(d) + ') 회의록'), el('span', 'min-m', [md(d) + ' (' + dow(d) + ')', mt.time, mt.src].filter(Boolean).join(' · ')));
+    card.append(head, body); box.append(card); fillMin(body, d, mt.at);
   }
+  function minGo(d) { if (!d || !arr(minDates).includes(d)) return; minDay = d === minDates[0] ? '' : d; renderMin(); }
+  const minStep = (n) => minGo(arr(minDates)[arr(minDates).indexOf(minDay || arr(minDates)[0]) + n]);
 
   // 페이지 6 : 보기 (12/11 사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") — PC board.py show 날짜 "제목" "설명" 그림…
   //  see_<날짜> {date, list:[{id, at, title, text, imgs:[{id,name,size,type,n,w,h,th}]}]} (올린 순서, 그림 = fil_ 조각 원본 화질, th = 작은 그림) + see_index {dates}
@@ -2764,6 +2765,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     seeSubToday(); setInterval(() => { seeSubToday(); }, 60000);
     $('tabSee').addEventListener('click', () => setTab('see'));
     $('tabMin').addEventListener('click', () => setTab('min'));
+    miniCal($('minDay'), () => (minDates && minDates[0]) || kstToday(), (k) => (minDates || []).includes(k));
+    $('minDay').addEventListener('change', () => minGo($('minDay').value));
+    $('minPrev').addEventListener('click', () => minStep(1)); $('minNext').addEventListener('click', () => minStep(-1)); $('minNew').addEventListener('click', () => minGo(arr(minDates)[0]));
     subs.minIndex = sub('min_index', (v) => { minDates = arr(v && v.dates).filter(isDate).sort().reverse(); minMeta = (v && v.meta) || {}; if (document.body.dataset.tab === 'min') renderMin(); });
     miniCal($('seeDay'), () => (seeDates && seeDates[0]) || kstToday(), (k) => (seeDates || []).includes(k));   // 그림 올린 날만 누름
     $('seeDay').addEventListener('change', () => seePick($('seeDay').value));
@@ -3046,8 +3050,8 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 /* 건물 */
 .twr{position:relative;min-width:0}
 .twr canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
-.twr-say{display:flex;flex-direction:column;gap:2px;min-height:50px}
-.twr-say b{font-size:17px;font-weight:700;color:var(--ink);line-height:1.35}
+.twr-say{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.twr-say b{font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .twr-say span{font-size:14px;color:var(--muted)}
 .today-ongoing .plate.sub{margin-bottom:10px}
 @media (min-width:880px){
@@ -3056,19 +3060,31 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .today-ongoing{border-left:0;padding-left:0}
   .today-in>.twr{grid-column:2;position:sticky;top:76px;align-self:start}
   .today-in.solo>.twr{grid-row:1/3}
-  .twr .box{height:min(var(--th,560px),max(280px,calc(100vh - 560px)))}   /* 낮은 화면에서도 1층까지 보이게 */
+  .twr{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,48%);gap:14px}   /* 글은 건물 옆 — 글 줄 수가 바뀌어도 건물이 안 밀림 (12-23 사용자 "건물 움직이는데 비정상적으로") */
+  .twr-say{padding-top:10px;gap:6px}
+  .twr .box{height:var(--fit,360px)}   /* 첫 화면에 지하까지 보이는 높이 (입체.js fit) */
 }
 @media (max-width:879px){
   body[data-tab="day"] .top{position:relative;flex-direction:column;align-items:flex-start;gap:12px}
-  body[data-tab="day"] .top>.twr{position:absolute;right:-8px;top:-12px;width:min(46%,210px);z-index:0}
-  body[data-tab="day"] .top>.twr .box{height:206px}
-  body[data-tab="day"] .top>.twr .twr-say{display:none}
+  body[data-tab="day"] .top{padding-bottom:42px}   /* 건물 글 두 줄 자리 */
+  body[data-tab="day"] .top>.twr{position:absolute;inset:-12px -8px -4px 0;z-index:0;pointer-events:none}
+  .top>.twr .box{position:absolute;top:0;right:0;width:min(45%,210px);height:206px;pointer-events:auto}
+  .top>.twr .twr-say{position:absolute;left:0;right:8px;bottom:0;height:38px;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .top>.twr .twr-say b{font-size:14.5px;line-height:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .top>.twr .twr-say span{flex:none;font-size:13px}
+  body[data-tab="day"] .top>.twr.pop{position:fixed;inset:var(--pt) 16px auto;height:var(--ph);max-width:440px;margin-inline:auto;z-index:11;display:flex;align-items:center;gap:6px;padding:6px 16px 6px 6px;border:1px solid #57606E;border-radius:18px;background:#2B3139;box-shadow:0 5px 0 var(--edge),0 22px 40px -8px rgba(0,0,0,.8);animation:twrin .2s var(--ease);transition:opacity .18s}
+  .top>.twr.pop.bye{opacity:0}
+  .top>.twr.pop .box{position:static;order:-1;flex:none;width:44%;height:100%;pointer-events:none}
+  .top>.twr.pop .twr-say{position:static;height:auto;flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+  .top>.twr.pop .twr-say b{font-size:17px;line-height:1.4;-webkit-line-clamp:3}
+  .top>.twr.pop .twr-say span{font-size:14px}
+  @keyframes twrin{from{opacity:0;transform:scale(.94)}}
   body[data-tab="day"] .top>div:first-child{position:relative;z-index:1;max-width:56%}
   body[data-tab="day"] .top>div:first-child .meta{flex-direction:column;align-items:flex-start;gap:6px}
   body[data-tab="day"] .top-r{width:100%;gap:14px;position:relative;z-index:1;pointer-events:none}body[data-tab="day"] .top-r>*{pointer-events:auto}
   body[data-tab="day"] .top-r .progress{order:-1;min-width:0;width:50%}
   body[data-tab="day"] .top-r .daynav{width:100%}
-  body[data-tab="day"] .top-r #toToday{order:9}
+  .top-r #toToday{order:9}
   body:not([data-tab="day"]) .top>.twr{display:none}   /* 건물은 오늘 업무 탭에만, 다른 탭 머리는 원래대로 */
 }
 @media (max-width:520px){h1{font-size:26px;white-space:nowrap}}
@@ -3077,6 +3093,21 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 .dock{border-top:1px solid #3A414B;box-shadow:0 -14px 30px -10px rgba(0,0,0,.6)}
 #chatText{background:#1F2328;border-color:#20242A;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
 @media (max-width:520px){.sec.kk,.sec.sec-today.kk{padding:15px 13px}.progress{min-width:150px}.tasks>.item>.row{padding:11px 12px}}
+
+/* 보고서 · 정기보고서 카드 = 업무와 같은 솟은 판 (12-23 사용자 "카드형태도 손봐야할거같은데 이질적이지않아") — 색 값은 어두운 화면 것으로 되돌림, 펼친 장은 흰 종이 그대로 (10-29 말) */
+.rep-card{--surface:inherit;--bg:inherit;--sunken:inherit;--ink:inherit;--ink-2:inherit;--muted:inherit;--line:inherit;--c1:inherit;--c2:inherit;--c3:inherit;--c4:inherit;--c5:inherit;--em:inherit;color-scheme:dark;gap:7px;padding:14px 14px 15px;border:1px solid #434B57;border-top-color:#57606E;border-left:5px solid var(--k,var(--c1));border-radius:13px;background:var(--tile);box-shadow:0 4px 0 var(--edge),0 12px 18px -9px rgba(0,0,0,.6);transition:background-color .2s,border-color .2s,box-shadow .2s}
+.rep-list{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rep-item{transition:transform .28s var(--ease)}
+.rep-t{font-size:16.5px}.rep-date{color:var(--ink-2)}
+.rep-x{top:10px;right:10px;border-color:#4A525E;border-top-color:#626C7A;background:#2C323A;color:#F2A0A0;box-shadow:0 2px 0 var(--edge)}
+.rep-ck{border-color:#6A7482;background:#444D59}.rep-item.on .rep-ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.rep-item.on>.rep-card{outline-color:var(--accent)}
+@media (hover:hover){.rep-item:hover{transform:translateY(-4px)}.rep-item:hover>.rep-card{background:var(--tile-hi);border-color:#5A6472;border-left-color:var(--k,var(--c1));box-shadow:0 8px 0 var(--edge),0 22px 26px -12px rgba(0,0,0,.7)}.rep-x:hover{border-color:#F28A8A;color:#FFB3B3}}
+.rep-chip{border-color:#4A525E;border-top-color:#5C6674;box-shadow:0 2px 0 var(--edge)}
+.slide{border-radius:14px;box-shadow:0 5px 0 var(--edge),0 26px 40px -18px rgba(0,0,0,.8)}
+
+/* 자료실 · 회의록 칸도 같은 솟은 판 */
+.file-batch,.file-one,.file-tbm,.min-card{border-color:#434B57;border-top-color:#57606E;box-shadow:0 4px 0 var(--edge),0 12px 18px -9px rgba(0,0,0,.6)}
+.min-card{border-left-color:var(--accent);background:var(--tile)}
 </style><script>/* 업무판 입체 : 화면에 그려진 목록만 보고 움직임 (자료 · 저장 코드는 안 건드림) */
 (() => {
   const $ = (s) => document.querySelector(s), still = false;   // 이 PC는 윈도 '애니메이션 효과'가 꺼져 있어 '움직임 줄이기'로 잡힘 — 사용자가 움직임을 원해서 안 따름 (12-23)
@@ -3105,17 +3136,18 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 
   const tabs = $('#tabs'); addEventListener('scroll', () => tabs.classList.toggle('stuck', scrollY > 40 && tabs.getBoundingClientRect().top < (parseFloat(getComputedStyle(tabs).top) || 0) + 2), { passive: true });
 
-  // 2. 건물 : 진짜 모양 — 47 × 35 m 타원 유리 건물, 8~10층 전광판, 옥상 헬리포트, 지상 27층 (12-23 사용자 "27층인데 왜 10개층이야" · "우리건물 네모형태 아닐걸"). 업무마다 맡은 층이 있고 끝내면 그 층들에 불 — 다 끝나면 건물 전체에 불
-  //    글에 층이 적힌 업무(12층 · 5~8층 · 옥상)는 그 층을 맡고, 나머지 층은 남은 업무가 위에서부터 나눠 맡음 (지하 일은 맨 아래쪽)
+  // 2. 건물 : 진짜 모양 — 47 × 35 m 타원 유리 건물, 8~10층 전광판, 옥상 헬리포트, 지상 27층 · 지하 6층 (12-23 사용자 "27층인데 왜 10개층이야" · "우리건물 네모형태 아닐걸"). 업무마다 맡은 층이 있고 끝내면 그 층들에 불 — 다 끝나면 건물 전체에 불
+  //    층 = data-fl(판 자료의 fl) > 글에 적힌 층 > 주차장(B1F ~ B5F) > 맨 아래 지하 = 우리 자리 (12-23 사용자) · 아무도 안 맡은 층은 끝낸 만큼 아래부터 불
   const T = (() => {
     const wrap = document.createElement('div'); wrap.className = 'twr';
     wrap.innerHTML = '<div class="twr-say" aria-live="off"><b></b><span></span></div><div class="box"><canvas aria-hidden="true"></canvas></div>';
     const cv = wrap.querySelector('canvas'), cx = cv.getContext('2d'), say = wrap.querySelector('b'), sub = wrap.querySelector('span');
     const wide = matchMedia('(min-width:880px)');
     const place = () => { (wide.matches ? $('#todayIn') : $('.top')).append(wrap); size(); };
-    const N = 27, spring = (x) => ({ x, v: 0, t: x });
-    const F = Array.from({ length: N }, (_, i) => ({ s: spring(0), on: spring(0), drop: { x: still ? 0 : 1, v: 0, t: 0 }, wait: (N - i) * 22, own: [], must: false }));   // F[0] = 27층
-    let W = 0, H = 0, rows = [], jobs = [], sig = '', first = true, hot = -1, raf = 0, last = 0, t0 = performance.now();
+    const N = 27, B = 6, A = N + B, HB = 4, spring = (x) => ({ x, v: 0, t: x });
+    const F = Array.from({ length: A }, (_, i) => ({ s: spring(0), on: spring(0), drop: { x: still ? 0 : 1, v: 0, t: 0 }, wait: Math.max(0, N - i) * 22, own: [], must: false }));   // F[0] = 27층 · F[26] = 1층 · F[27] = 지하 1층 · F[32] = 지하 6층
+    const idx = (f) => (f > 0 ? N - f : N - 1 - f), lv = (i) => (i < N ? N - i : N - 1 - i), zf = (k) => (k < 0 ? k * HB : Z[k]);   // 층(지하 1층 = -1) ↔ 차례 · 바닥 높이 (지하 층고는 대략)
+    let W = 0, H = 0, rows = [], jobs = [], sig = '', first = true, hot = -1, raf = 0, last = 0, t0 = performance.now(), keep = '', was = '', timer = 0, lag = 0, calm = 0, many = 0, at0 = 0, spot = 0;   // keep = 폰에서 눌러 붙잡은 업무
     const YAW = .66, SP = .3, CP = .954, yaw = { x: YAW, v: 0, t: YAW };
     // 바깥선 (m, 가운데 0 · 오른쪽이 동 · 아래가 남) : 서쪽 끝 → 남 → 동 → 북. 남서쪽 톱니는 고른 선으로 (톱니째 그리면 옆선이 깨져 보임)
     const R = [-23.2,-.4,-22.6,3.4,-20.7,7,-18.4,9.5,-16,11.4,-13.4,13.1,-10.7,14.4,-7.9,15.5,-4.9,16.2,-1.9,16.7,1.2,16.8,4.2,16.4,7.5,15.4,10.4,14.4,13.1,13.1,15.7,11.4,18,9.5,20.2,7.4,21.9,4.9,22.9,2.1,23.2,-.6,22.9,-2.6,21.9,-5.4,20.2,-7.7,18.1,-9.9,15.7,-11.8,13.2,-13.4,10.5,-14.8,7.6,-15.8,2.6,-16.7,-.8,-16.8,-4.2,-16.5,-7.6,-15.7,-10.8,-14.5,-13.8,-13,-16.4,-11.1,-18.8,-9,-20.9,-6.6,-22.4,-4.1];
@@ -3124,95 +3156,107 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     const Z = [0, 10, 16.5]; for (let f = 3; f <= 25; f++) Z.push(Z[Z.length - 1] + 4.2); Z.push(Z[25] + 6); Z.push(Z[26] + 6);   // 층 바닥 높이 : 1층 10 m · 2층 6.5 m · 3~25층 4.2 m · 26~27층 6 m
     const step = (s, dt, k = 110, c = 17) => { s.v += ((s.t - s.x) * k - s.v * c) * dt; s.x += s.v * dt; if (Math.abs(s.t - s.x) < .0008 && Math.abs(s.v) < .004) { s.x = s.t; s.v = 0; return false; } return true; };
     const size = () => { const b = wrap.querySelector('.box').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); wake(); };
-    const named = (t) => {   // 글에 적힌 층 → [층…] · 지하는 'B'
-      const out = new Set(); let low = false;
-      if (/옥상|헬리포트/.test(t)) out.add(N);
-      for (const m of t.matchAll(/(?<![\d/.])(지하\s*|B)?(\d{1,2})(?:\s*[~\-–·,]\s*(\d{1,2}))?\s*(?:층(?!별|수)|F(?![A-Za-z]))/gi)) {
-        if (m[1]) { low = true; continue; }
-        const a = +m[2], b = m[3] ? +m[3] : a; if (a < 1 || b > N || b < a || b - a > 7) continue;
-        if (/[·,]/.test(m[0])) { out.add(a); out.add(b); } else for (let f = a; f <= b; f++) out.add(f);
+    const fit = () => {   // 첫 화면에서 아래 입력줄에 안 가리는 높이 (일정이 길면 그만큼 낮아짐)
+      const p = $('#todayIn'), o = $('#todayOngoing'); if (!wide.matches || !p.offsetWidth) return;
+      const top = p.getBoundingClientRect().top + scrollY + (o.offsetHeight ? o.offsetHeight + 20 : 0);
+      wrap.style.setProperty('--fit', Math.round(clamp(innerHeight - $('#dock').offsetHeight - top - 14, 280, clamp(290 + rows.length * 32, 420, 640))) + 'px');
+    };
+    const named = (t, fl) => {   // 맡은 층 [층…], 지하 1층 = -1
+      const ok = (f) => f && f >= -B && f <= N; if (fl) { const g = fl.split(',').map(Number).filter(ok); if (g.length) return g; }
+      const out = new Set(), low = (s) => !!s; if (/옥상|헬리포트/.test(t)) out.add(N);
+      for (const m of t.matchAll(/(?<![\d/.A-Za-z])(지하\s*|B)?(\d{1,2})\s*(층|F)?(?:\s*([~\-–·,])\s*(지하\s*|B)?(\d{1,2}))?\s*(?:층(?!별|수)|F(?![A-Za-z]))/gi)) {
+        const a = low(m[1]) ? -m[2] : +m[2]; if (!m[4]) { if (ok(a)) out.add(a); continue; }
+        const b = low(m[5]) || (low(m[1]) && !m[3]) ? -m[6] : +m[6]; if (!ok(a) || !ok(b)) { if (ok(a) && m[3]) out.add(a); continue; }
+        if (/[·,]/.test(m[4])) { out.add(a); out.add(b); } else if (Math.abs(a - b) < 9) for (let f = Math.min(a, b); f <= Math.max(a, b); f++) if (f) out.add(f);
       }
-      return out.size ? [...out] : low || /지하|주차장|(?<![A-Za-z])B\d(?!\d)/.test(t) ? 'B' : null;
+      for (const m of t.matchAll(/(?<![A-Za-z\d])B([1-6])(?![\dA-Za-z-])/g)) out.add(-m[1]);
+      if (!out.size && /지하|주차장/.test(t)) for (let f = 1; f < B; f++) out.add(-f);
+      return out.size ? [...out] : [-B];
+    };
+    const floors = (l) => {   // [-1,-2,5,6,9] → 'B1F ~ B2F · 5F ~ 6F · 9F'
+      const nm = (f) => (f < 0 ? 'B' + -f : f) + 'F', out = [];
+      for (const g of [l.filter((f) => f < 0).sort((x, y) => y - x), l.filter((f) => f > 0).sort((x, y) => x - y)]) g.forEach((f, k) => (k && Math.abs(f - g[k - 1]) === 1 ? (out[out.length - 1][1] = f) : out.push([f, f])));
+      return out.map(([x, y]) => (x === y ? nm(x) : nm(x) + ' ~ ' + nm(y))).join(' · ');
     };
     const share = () => {   // 업무 → 맡은 층
-      F.forEach((f) => (f.own = [])); jobs.forEach((j) => (j.fl = []));
-      const give = (j, i) => { F[i].own.push(j); j.fl.push(i); };
-      jobs.forEach((j) => { j.nm = named(j.name); if (Array.isArray(j.nm)) j.nm.forEach((f) => give(j, N - f)); });
-      const rest = jobs.filter((j) => !Array.isArray(j.nm)), U = [...rest.filter((j) => j.nm !== 'B'), ...rest.filter((j) => j.nm === 'B')];
-      let free = F.map((f, i) => i).filter((i) => !F[i].own.length); if (!U.length) { free.forEach((i) => { const near = jobs.length && jobs.reduce((a, b) => (Math.min(...b.fl.map((x) => Math.abs(x - i))) < Math.min(...a.fl.map((x) => Math.abs(x - i))) ? b : a)); if (near) F[i].own.push(near); }); jobs.forEach((j) => (j.fl = F.map((f, i) => i).filter((i) => F[i].own.includes(j)))); return; }
-      if (!free.length) free = F.map((f, i) => i);
-      if (U.length <= free.length) free.forEach((i, k) => give(U[Math.floor(k * U.length / free.length)], i)); else U.forEach((j, k) => give(j, free[Math.floor(k * free.length / U.length)]));
-      rest.forEach((j) => {   // 한 일의 층은 한 덩이로 : 층 적힌 일에 끊긴 작은 토막은 맞닿은 일에 넘김
-        const run = []; j.fl.sort((x, y) => x - y).forEach((i) => { const q = run[run.length - 1]; if (q && i - q[q.length - 1] === 1) q.push(i); else run.push([i]); });
-        const keep = run.reduce((x, y) => (y.length > x.length ? y : x), []);
-        run.forEach((q) => { if (q === keep) return; const to = [q[q.length - 1] + 1, q[0] - 1].map((i) => F[i] && F[i].own.length === 1 && F[i].own[0]).find((o) => o && o !== j && !Array.isArray(o.nm)); if (to) q.forEach((i) => { F[i].own = [to]; to.fl.push(i); j.fl.splice(j.fl.indexOf(i), 1); }); });
-      });
+      F.forEach((f) => (f.own = [])); jobs.forEach((j) => { j.fl = j.nm.map(idx).sort((x, y) => x - y); j.fl.forEach((i) => F[i].own.push(j)); });
     };
     const sync = () => {
       rows = [...document.querySelectorAll('#todayList .item,#offcList .item')].filter((n) => n.querySelector('.row>input[type=checkbox]'));
       const old = new Map(jobs.map((j) => [j.id, j]));
-      const now = rows.map((n) => { const c = n.querySelector('.row>input'), t = n.querySelector('.t'); return { id: c.id, name: [...t.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim(), done: c.checked, must: !!n.querySelector('.chip.must') }; });
-      const key = now.map((j) => j.id + j.name).sort().join('|');   // 순서만 바뀌면 맡은 층은 그대로 (끝낸 일이 아래로 가도 불이 안 옮겨 다님)
+      const now = rows.map((n) => { const c = n.querySelector('.row>input'), t = n.querySelector('.t'); const name = [...t.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim(); return { id: c.id, name, nm: named(name, n.dataset.fl), done: c.checked, must: !!n.querySelector('.chip.must') }; });
+      const key = now.map((j) => j.id + j.name + j.nm).sort().join('|');   // 순서만 바뀌면 맡은 층은 그대로 (끝낸 일이 아래로 가도 불이 안 옮겨 다님)
       if (key === sig) jobs = now.map((j) => { const o = old.get(j.id); o.done = j.done; o.must = j.must; return o; }); else { sig = key; jobs = now; share(); }
-      F.forEach((f) => { f.on.t = f.own.length ? f.own.filter((j) => j.done).length / f.own.length : 0; f.must = f.own.some((j) => j.must && !j.done); if (first) f.on.x = f.on.t; });
+      const free = F.map((f, i) => i).filter((i) => !F[i].own.length).reverse(), full = jobs.length ? jobs.filter((j) => j.done).length / jobs.length * free.length : 0;
+      F.forEach((f, i) => { f.on.t = f.own.length ? f.own.filter((j) => j.done).length / f.own.length : clamp(full - free.indexOf(i), 0, 1); f.must = f.own.some((j) => j.must && !j.done); if (first) f.on.x = f.on.t; });
       if (jobs.length) first = false;
-      wrap.style.setProperty('--th', clamp(250 + rows.length * 32, 380, 560) + 'px'); label(); wake();
+      if (keep) { if (held() < 0) off(); else { hot = -2; pick(-1); } }   // 다시 그려지면 차례가 바뀔 수 있어 id로 다시 찾음
+      fit(); label(); wake();
     };
     const label = () => {
       const f = jobs[hot], left = jobs.filter((x) => !x.done).length;
       say.textContent = f ? f.name : left ? '남은 일 ' + left + '개' : jobs.length ? '오늘 일 다 끝남' : '오늘 업무 없음';
-      sub.textContent = f ? (f.done ? '끝남 · 불 켜짐' : f.must ? '꼭 해야 됨 · 불 꺼짐' : '아직 · 불 꺼짐') : '끝낸 만큼 27층에 불이 켜짐';
+      sub.textContent = f ? floors(many > 1 ? [lv(at0)] : f.nm) + ' · ' + (many > 1 ? '이 층 일 ' + many + '개 · 끝 ' + F[at0].own.filter((x) => x.done).length : f.done ? '끝남' : f.must ? '꼭 해야 됨' : '아직') : wide.matches ? '끝낸 만큼 건물에 불이 켜짐' : '업무 · 층을 누르면 그 층이 나옴';
     };
     const ext = (c, s) => { let w = 0, d = 0; for (const [x, y] of O) { w = Math.max(w, Math.abs(x * c - y * s)); d = Math.max(d, Math.abs(x * s + y * c)); } return [w, d]; };
     const [EW, ED] = ext(Math.cos(YAW), Math.sin(YAW));
     const geo = () => {   // u = 1 m의 높이 px · r = 1 m의 옆 px (자리가 남으면 조금 통통하게)
-      const tall = (k) => Z[N] * CP + ED * k * SP * 2.5 + 5; let k = 1, u = (H - 16) / tall(1);
-      k = clamp(W * (W < 260 ? .44 : .46) / (2 * EW * u), 1, W < 260 ? 1.3 : 1.2); u = (H - 16) / tall(k);
-      return { u, r: u * k, foot: H - 8 - ED * u * k * SP * 1.5 - 2 * u, cx0: W * .5 };
+      const DB = B * HB, tall = (k) => (Z[N] + DB) * CP + ED * k * SP * 2.35 + 4; let k = 1, u = (H - 16) / tall(1);
+      k = clamp(W * .44 / (2 * EW * u), 1, H < 240 ? 1.3 : 1.2); u = (H - 16) / tall(k);
+      return { u, r: u * k, foot: H - 8 - ED * u * k * SP * 1.3 - DB * u * CP, cx0: W * .5 };
     };
     // 고르면 맡은 층만 나옴 (12-23 사용자 "딱 그층만 튀어나와야할거같은데")
-    const pick = (i) => { if (i === hot) return; hot = i; label(); const own = jobs[i] ? jobs[i].fl : []; F.forEach((f, k) => (f.s.t = own.includes(k) ? 1 : 0)); wake(); };
-    const look = (x) => { if (still) return; const r = wrap.getBoundingClientRect(); yaw.t = x == null ? YAW : YAW - clamp((x - r.left - r.width / 2) / innerWidth, -.6, .6) * .62; wake(); };
+    const held = () => jobs.findIndex((j) => j.id === keep);
+    const set = (i, n) => { if (i === hot && n === many) return; hot = i; many = n; label(); const own = jobs[i] ? (n > 1 ? [at0] : jobs[i].fl) : []; F.forEach((f, k) => (f.s.t = own.includes(k) ? 1 : 0)); wake(); };
+    const pick = (i, n = 0) => {   // n = 건물에서 고른 층의 일 수 (여럿이면 그 층만) · 마우스가 칸 사이를 지날 땐 0.16초 기다렸다 들어감
+      if (i < 0) i = held(); if (i < 0 && hot >= 0 && wide.matches) { calm = calm || setTimeout(() => { calm = 0; set(-1, 0); }, 160); return; }
+      clearTimeout(calm); calm = 0; set(i, n);
+    };
+    const look = (x) => { if (still) return; const r = cv.getBoundingClientRect(); yaw.t = x == null ? YAW : YAW - clamp((x - r.left - r.width / 2) / innerWidth, -.6, .6) * .62; wake(); };
     const mix = (c, d, t) => 'rgb(' + c.map((v, i) => Math.round(v + (d[i] - v) * t)).join() + ')';
     const draw = () => {
       if (W < 20 || H < 60) return;   // 다른 탭에 가려져 자리가 없을 때
-      const { u, r, foot, cx0 } = geo(), cs = Math.cos(yaw.x), sn = Math.sin(yaw.x), small = W < 260;
+      const { u, r, foot, cx0 } = geo(), cs = Math.cos(yaw.x), sn = Math.sin(yaw.x), small = H < 240, far = wide.matches ? .11 : .2;   // 폰은 건물이 작아서 더 나와야 보임
       const P = (x, y, z) => [cx0 + (x * cs - y * sn) * r, foot + (x * sn + y * cs) * r * SP - z * u * CP];
       const poly = (q, fill, line, w) => { cx.beginPath(); q.forEach((v, i) => (i ? cx.lineTo(v[0], v[1]) : cx.moveTo(v[0], v[1]))); cx.closePath(); if (fill) { cx.fillStyle = fill; cx.fill(); } if (line) { cx.strokeStyle = line; cx.lineWidth = w || 1; cx.lineJoin = 'round'; cx.stroke(); } };
       const oval = (a, b, z, x = 0, y = 0) => Array.from({ length: 48 }, (_, i) => P(x + Math.cos(i / 24 * Math.PI) * a, y + Math.sin(i / 24 * Math.PI) * b, z));
       const box = (x0, y0, x1, y1, z0, z1, c) => { poly([P(x1, y1, z0), P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1)], c[0]); poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], c[1]); poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], c[2]); };
       cx.clearRect(0, 0, W, H);
-      // 땅 : 바닥에 번지는 빛과 그림자
-      cx.save(); cx.translate(cx0, foot); cx.scale(1, SP); const gr = cx.createRadialGradient(0, 0, 0, 0, 0, 36 * r); gr.addColorStop(0, 'rgba(150,180,215,.20)'); gr.addColorStop(.62, 'rgba(150,180,215,.11)'); gr.addColorStop(1, 'rgba(150,180,215,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, 36 * r, 0, 7); cx.fill(); cx.restore();
-      poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,.38)');
       // 이 각도에서 보이는 벽과 밝기 (빛은 왼쪽 앞)
       const face = E.map((e) => { const f = e.nx * sn + e.ny * cs; return { f, l: clamp(f * .78 - (e.nx * cs - e.ny * sn) * .42 + .04, 0, 1) }; });
       let a = 0; while (face[a].f <= .02) a++; let b = a; for (let i = a; i < M; i++) if (face[i].f > .02) b = i;
-      const glass = []; for (let i = a; i <= b; i++) if (E[i].kind === 'g' && face[i].f > .02) glass.push(i);
+      const glass = [], round = []; for (let i = a; i <= b; i++) if (face[i].f > .02) { round.push(i); if (E[i].kind === 'g') glass.push(i); }
+      const ground = () => {   // 땅 : 지하는 비쳐 보이고 그 위에 번지는 빛 · 그림자 · 땅 금
+        cx.globalAlpha = 1;
+        cx.save(); cx.translate(cx0, foot); cx.scale(1, SP); const gr = cx.createRadialGradient(0, 0, 0, 0, 0, 36 * r); gr.addColorStop(0, 'rgba(150,180,215,.20)'); gr.addColorStop(.62, 'rgba(150,180,215,.11)'); gr.addColorStop(1, 'rgba(150,180,215,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, 36 * r, 0, 7); cx.fill(); cx.restore();
+        poly(oval(24.6, 18.4, 0, 1, 1), 'rgba(0,0,0,.34)');
+        cx.setLineDash(small ? [2, 3] : [4, 5]); poly(oval(33, 27, 0), null, 'rgba(176,200,226,.42)', 1); cx.setLineDash([]);
+      };
       const hot = (i) => F[i] && F[i].s.t > .5;
-      for (let i = N - 1; i >= 0; i--) {   // 1층부터 위로
-        const f = F[i], fl = N - i, up = f.drop.x * (60 + 9 * fl) / u, z0 = Z[fl - 1] + up, z1 = Z[fl] + up, s = clamp(f.s.x, 0, 1.2), g = 1 + s * .11, on = clamp(f.on.x, 0, 1), low = fl < 3, crown = fl === N;
+      for (let i = A - 1; i >= 0; i--) {   // 지하 6층부터 위로
+        if (i === N - 1) ground();
+        const f = F[i], fl = N - i, deep = fl < 1, up = deep ? 0 : f.drop.x * (60 + 9 * fl) / u, z0 = zf(fl - 1) + up, z1 = zf(fl) + up, s = clamp(f.s.x, 0, 1.2), g = 1 + s * far, on = clamp(f.on.x, 0, 1), low = fl > 0 && fl < 3, crown = fl === N;
         cx.globalAlpha = clamp(1.15 - f.drop.x, 0, 1);
         const at = (p, z, k = 1) => P(p[0] * k * g, p[1] * k * g, z), kk = low ? .97 : 1;
         const line = [], lid = []; for (let j = a; j <= b + 1; j++) { line.push(at(O[j % M], z0, kk)); lid.push(at(O[j % M], z1, kk)); }
-        poly([...line, ...lid.slice().reverse()], mix([33, 39, 47], [40, 48, 59], s));
-        const sky = fl / N * .3;   // 위로 갈수록 유리에 하늘이 더 비침
+        poly([...line, ...lid.slice().reverse()], deep ? mix([24, 27, 32], [40, 48, 59], s) : mix([33, 39, 47], [40, 48, 59], s));
+        const seen = deep ? round : glass, sky = deep ? 0 : fl / N * .3;   // 위로 갈수록 유리에 하늘이 더 비침
         for (let j = a; j <= b; j++) {
           const k = E[j].kind, l = face[j].l; if (face[j].f <= .02) continue;
           const p = O[j], q = O[(j + 1) % M];
           const wall = (h0, h1, v0, v1, c) => { const m = (n) => [p[0] + (q[0] - p[0]) * n, p[1] + (q[1] - p[1]) * n], A = m(h0), B = m(h1), y0 = z0 + (z1 - z0) * v0, y1 = z0 + (z1 - z0) * v1; poly([at(A, y0, kk), at(B, y0, kk), at(B, y1, kk), at(A, y1, kk)], c); };
-          if (k !== 'g' || (crown && j > 11)) { wall(0, 1, 0, 1, k === 's' ? mix([44, 48, 54], [84, 90, 98], l) : mix([50, 58, 69], [102, 115, 133], l * .85 + s * .15)); continue; }
-          const n = ((j * 7 + fl * 13 + j * fl * 5) % 11) / 10, lit = face[j].f < .14 ? 0 : clamp(on * (glass.length + 1) - glass.indexOf(j), 0, 1), w = l * (.8 + n * .2);   // n : 창마다 밝기가 조금씩 다름
-          const dark = f.must ? [74 + w * 46, 34 + w * 16, 38 + w * 18] : [26 + (w + sky) * 26, 33 + (w + sky) * 34, 42 + (w + sky) * 44], sun = [52 + w * 116, 118 + w * 100, 190 + w * 65];
+          if (!deep && (k !== 'g' || (crown && j > 11))) { wall(0, 1, 0, 1, k === 's' ? mix([44, 48, 54], [84, 90, 98], l) : mix([50, 58, 69], [102, 115, 133], l * .85 + s * .15)); continue; }
+          const n = deep ? .5 : ((j * 7 + fl * 13 + j * fl * 5) % 11) / 10, lit = face[j].f < .14 ? 0 : clamp(on * (seen.length + 1) - seen.indexOf(j), 0, 1), w = l * (.8 + n * .2);   // n : 창마다 밝기가 조금씩 다름
+          const dark = f.must ? [74 + w * 46, 34 + w * 16, 38 + w * 18] : deep ? [34 + w * 26, 37 + w * 28, 42 + w * 31] : [26 + (w + sky) * 26, 33 + (w + sky) * 34, 42 + (w + sky) * 44], sun = [52 + w * 116, 118 + w * 100, 190 + w * 65];
           wall(small ? 0 : .05, small ? 1 : .95, low ? .04 : .14, low ? .94 : .92, mix(dark.map((v, n) => v + s * [22, 28, 36][n]), sun, lit));
         }
-        poly(O.map((p) => at(p, z1, kk)), crown || s > .01 || f.drop.x > .001 || low ? '#46505D' : '#2A313A');
+        poly(O.map((p) => at(p, z1, kk)), deep && s < .01 ? '#2B3037' : crown || s > .01 || f.drop.x > .001 || low ? '#46505D' : '#2A313A');
         if (s > .02) {   // 고른 층 : 묶음 둘레만 밝은 선
           cx.save(); cx.globalAlpha *= clamp(s, 0, 1); cx.strokeStyle = f.must ? '#FF7A7A' : '#A9DAFF'; cx.lineWidth = small ? 1.2 : 1.8; cx.lineJoin = 'round'; cx.beginPath();
           const go = (q) => q.forEach((v, n) => (n ? cx.lineTo(...v) : cx.moveTo(...v))); if (!hot(i + 1)) go(line); if (!hot(i - 1)) go(lid); go([line[0], lid[0]]); go([line[line.length - 1], lid[lid.length - 1]]); cx.stroke(); cx.restore();
         }
         if (fl > 7 && fl < 11) {   // 8~10층 전광판 : 오늘 끝낸 수
-          const gs = 1 + clamp(Math.max(F[N - 8].s.x, F[N - 9].s.x, F[N - 10].s.x), 0, 1.2) * .11, A = [25.2 * gs, -2.3 * gs], B = [20.3 * gs, 11.6 * gs], C = [17.6 * gs, 10.4 * gs], za = z0, zb = z1;
+          const gs = 1 + clamp(Math.max(F[N - 8].s.x, F[N - 9].s.x, F[N - 10].s.x), 0, 1.2) * far, A = [25.2 * gs, -2.3 * gs], B = [20.3 * gs, 11.6 * gs], C = [17.6 * gs, 10.4 * gs], za = z0, zb = z1;
           poly([P(...C, za), P(...B, za), P(...B, zb), P(...C, zb)], '#4A5563'); poly([P(...B, za), P(...A, za), P(...A, zb), P(...B, zb)], '#7D8A9B');
           const m = (t) => [B[0] + (A[0] - B[0]) * t, B[1] + (A[1] - B[1]) * t], lo = fl === 8 ? za + .8 : za - .1, hi = fl === 10 ? zb - .8 : zb; poly([P(...m(.045), lo), P(...m(.955), lo), P(...m(.955), hi), P(...m(.045), hi)], '#0F1317');
           if (fl === 10) {
@@ -3232,7 +3276,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     };
     const tick = (now) => {
       raf = 0; const dt = Math.min((now - (last || now - 16)) / 1000, .033); last = now; let go = step(yaw, dt, 60, 14);
-      for (const f of F) { if (now - t0 < f.wait) { go = true; } else if (step(f.drop, dt, 90, 15)) go = true; if (step(f.s, dt)) go = true; if (step(f.on, dt, 70, 15)) go = true; }
+      for (const f of F) { if (now - t0 < f.wait) { go = true; } else if (step(f.drop, dt, 90, 15)) go = true; if (step(f.s, dt)) go = true; if (now < lag ? f.on.x !== f.on.t : step(f.on, dt, 70, 15)) go = true; }
       draw(); if (go) wake(); else last = 0;
     };
     function wake() { if (!raf) raf = requestAnimationFrame(tick); }
@@ -3242,17 +3286,39 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       if (Math.abs(x - cx0) > w + 14) return -1;
       const X = clamp(x, cx0 - w + .5, cx0 + w - .5); let base = -1e9;
       for (let i = 0; i < M; i++) { const p = O[i], n = O[(i + 1) % M], x0 = cx0 + (p[0] * c - p[1] * s) * r, x1 = cx0 + (n[0] * c - n[1] * s) * r; if ((X - x0) * (X - x1) > 0 || x0 === x1) continue; const t = (X - x0) / (x1 - x0); base = Math.max(base, foot + ((p[0] + (n[0] - p[0]) * t) * s + (p[1] + (n[1] - p[1]) * t) * c) * r * SP); }
-      const z = (base - y) / CP / u; if (z < -3 || z > Z[N] + 14) return -1;
-      let fl = 1; while (fl < N && z >= Z[fl]) fl++;
-      const own = F[N - fl].own; return own.length ? jobs.indexOf(own[clamp(Math.floor((x - cx0 + w) / (2 * w) * own.length), 0, own.length - 1)]) : -1;
+      const z = (base - y) / CP / u; if (z < -B * HB - (wide.matches ? 3 : 9) || z > Z[N] + 14) return -1;
+      let fl = 1; while (fl < N && z >= Z[fl]) fl++; let i0 = z < 0 ? Math.min(A - 1, N + Math.floor(-z / HB)) : N - fl;
+      if (!F[i0].own.length) { const far = wide.matches ? 1 : A; for (let d = 1; d <= far; d++) { const j = [i0 + d, i0 - d].find((k) => F[k] && F[k].own.length); if (j != null) { i0 = j; break; } } }   // 일 없는 층은 옆 층까지, 폰은 손가락이 층보다 굵어서 가장 가까운 일 있는 층으로
+      const own = F[i0].own; if (own.length > 1) at0 = i0; spot = own.length; return own.length ? jobs.indexOf(own.find((x) => !x.done) || own[0]) : -1;   // 일이 여럿인 층은 남은 첫 일
     };
-    const over = (e) => { const i = floorAt(e); pick(i); lift(rows[i] && e.pointerType === 'mouse' ? rows[i] : null); };
+    const over = (e) => { const p = at0, i = floorAt(e), n = i < 0 ? 0 : spot; if (n > 1 && p !== at0) hot = -2; pick(i, n); lift(rows[i] && e.pointerType === 'mouse' ? rows[i] : null); };
     cv.addEventListener('pointermove', over, { passive: true });
-    cv.addEventListener('pointerdown', over, { passive: true });
+    cv.addEventListener('pointerdown', (e) => { was = keep; over(e); }, { passive: true });
     cv.addEventListener('pointerleave', () => { pick(-1); lift(null); });
-    cv.addEventListener('click', (e) => { const n = rows[floorAt(e)]; if (!n) return; (n.closest('ul[hidden]') ? n.closest('.grp') : n).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); n.classList.remove('pulse'); void n.offsetWidth; n.classList.add('pulse'); });
+    const go = (n) => { if (!n) return; (n.closest('ul[hidden]') ? n.closest('.grp') : n).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); n.classList.remove('pulse'); void n.offsetWidth; n.classList.add('pulse'); };
+    cv.addEventListener('click', (e) => { if (!touch(e)) go(rows[floorAt(e)]); });
+    // 폰 : 마우스가 없으니 누른 업무의 층을 잠깐 붙잡아 둠. 건물이 화면 밖이면 작은 창으로 띄움
+    const touch = (e) => !wide.matches && e.pointerType !== 'mouse';
+    const off = () => { clearTimeout(timer); keep = ''; wrap.classList.remove('pop', 'bye'); pick(-1); };
+    const free = () => { clearTimeout(timer); if (!wrap.classList.contains('pop')) return off(); wrap.classList.add('bye'); timer = setTimeout(off, 200); };
+    const seen = () => $('.top').getBoundingClientRect().top + Math.min(...jobs[held()].fl) * 4.7 > 0;   // 맡은 층 맨 위가 화면 안인가 (폰 머리 건물은 한 층 4.7px)
+    const hold = (id, tap) => {   // tap = 업무 칸을 누름 (건물을 누른 건 이미 보고 있으니 안 띄움)
+      clearTimeout(timer); keep = id; if (held() < 0) return off();
+      pick(-1); const pop = !!tap && !seen(); wrap.classList.remove('bye'); wrap.classList.toggle('pop', pop); timer = setTimeout(free, pop ? 3000 : 5000);
+      if (!pop) return;
+      const r = rows[held()].getBoundingClientRect(), a = tabs.getBoundingClientRect().bottom + 8, z = Math.max($('#dock').getBoundingClientRect().top, innerHeight * .6) - 8, up = r.top - 8 - a, dn = z - r.bottom - 8, h = clamp(Math.max(up, dn), 130, 210);
+      wrap.style.setProperty('--pt', (up >= h ? r.top - 8 - h : up > dn ? a : Math.min(r.bottom + 8, z - h)) + 'px'); wrap.style.setProperty('--ph', h + 'px');
+    };
+    cv.addEventListener('pointerup', (e) => { if (!touch(e)) return; const i = floorAt(e), id = i < 0 ? '' : jobs[i].id; if (id && id === was) { off(); go(rows[i]); } else if (id) hold(id); else free(); });
+    document.addEventListener('click', (e) => {
+      if (!touch(e) || e.target.closest('.twr')) return;
+      const j = jobs[rows.indexOf(e.target.closest('.item'))]; if (!j || e.target.closest('.memo-in')) return free();
+      lag = performance.now() + 380; setTimeout(() => hold(j.id, true), 0);   // 층이 나온 뒤에 불이 켜지게 · 상세 펴기 · 체크로 다시 그린 뒤 자리를 잼
+    }, true);
+    document.addEventListener('focusin', (e) => { if (keep && e.target.matches('input[type=text],textarea')) free(); });
+    addEventListener('scroll', () => { if (wrap.classList.contains('pop') && seen()) wrap.classList.remove('pop'); }, { passive: true });
     new MutationObserver(sync).observe($('#todayList'), { childList: true }); new MutationObserver(sync).observe($('#offcList'), { childList: true });
-    wide.addEventListener('change', place); new ResizeObserver(size).observe(wrap.querySelector('.box'));
+    wide.addEventListener('change', place); new ResizeObserver(size).observe(wrap.querySelector('.box')); new ResizeObserver(fit).observe($('#todayOngoing')); new ResizeObserver(fit).observe($('.wrap')); addEventListener('resize', fit);
     setTimeout(() => { place(); sync(); }, 0);
     return { pick, look, at };
   })();
